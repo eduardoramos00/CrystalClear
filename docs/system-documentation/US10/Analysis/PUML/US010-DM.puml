@@ -1,0 +1,99 @@
+@startuml US010-DM
+
+title US010 - Relevant Domain Model Excerpt
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam class {
+  BackgroundColor White
+  BorderColor #2C3E50
+  ArrowColor #2C3E50
+}
+skinparam enum {
+  BackgroundColor #F0F4F8
+  BorderColor #7F8C8D
+}
+
+skinparam nodesep 80
+skinparam ranksep 80
+skinparam padding 5
+
+abstract class User {
+  - name
+  - email
+  - password
+}
+
+class Journalist {
+  - pressCardNumber
+}
+
+class PoliticalAgent {
+  - nationalIdNumber
+}
+
+class AssetDeclaration {
+  - declarationType
+  - submissionDate
+  - status
+}
+
+class Income {
+  - amount
+  - description
+  - source
+  - startDate
+  - endDate
+}
+
+class Institution {
+  - name
+  - institutionType
+}
+
+enum DeclarationStatus {
+  SUBMITTED
+  VALIDATED
+  NEEDS_CORRECTION
+  REJECTED
+}
+
+enum IncomeSource {
+  SUPPORT_SUBSIDY
+  DIVIDEND
+  RENTAL
+  OTHER
+}
+
+User <|-- Journalist
+User <|-- PoliticalAgent
+
+PoliticalAgent   "1"    -->  "0..*" AssetDeclaration : submits >
+AssetDeclaration "1"   *-->  "0..*" Income           : declares >
+Income           "0..*" -->  "0..1" Institution      : granted by >
+
+AssetDeclaration ..> DeclarationStatus
+Income           ..> IncomeSource
+
+note bottom of AssetDeclaration
+  Only VALIDATED declarations are
+  included in the income evolution
+  analysis. SUBMITTED, NEEDS_CORRECTION
+  and REJECTED are excluded. (AC7)
+  At least two VALIDATED declarations
+  are required for evolution analysis.
+  (AC5)
+end note
+
+note bottom of Income
+  Income is a first-class section of
+  an Asset Declaration — not a derived
+  concept. All income types (salary,
+  subsidy, dividend, rental, etc.)
+  are captured here.
+  Institution is optional — dividends
+  and rental income have no
+  institutional source. (BR17)
+end note
+
+@enduml

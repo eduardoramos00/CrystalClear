@@ -1,0 +1,42 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title System Sequence Diagram (SSD) - US06
+
+actor "Political Agent" as PA
+participant ":System" as S
+
+PA -> S : requests to submit a declaration of interests
+activate S
+S --> PA : displays list of available mandates
+deactivate S
+
+PA -> S : selects mandate
+activate S
+S --> PA : requests declarationType,\nreferenceYear, submissionDate
+deactivate S
+
+PA -> S : enters declarationType, referenceYear, submissionDate
+activate S
+S --> PA : asks whether to import data\nfrom a previous declaration
+deactivate S
+
+alt imports previous declaration
+    PA -> S : selects previous declaration to import
+    activate S
+    S --> PA : displays pre-filled form with imported data\n(agent may add new items or remove existing ones)
+    deactivate S
+end
+
+PA -> S : enters / edits professional positions,\nincome, assets, business participations,\nand household (family members)
+activate S
+S --> PA : presents declaration summary
+deactivate S
+
+PA -> S : confirms submission
+activate S
+S --> PA : informs declaration submitted\nwith status SUBMITTED
+deactivate S
+
+@enduml

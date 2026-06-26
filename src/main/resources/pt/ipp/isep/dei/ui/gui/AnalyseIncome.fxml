@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.ipp.isep.dei.ui.gui.AnalyseIncomeFXController"
+            fitToWidth="true" fitToHeight="false"
+            styleClass="scroll-pane"
+            style="-fx-border-width: 0;">
+
+    <VBox spacing="24" styleClass="content-area">
+
+        <VBox spacing="5">
+            <Label text="Income Evolution" styleClass="page-title"/>
+            <Label text="Journalist — US10: Analyse income evolution of a political agent over a time period" styleClass="page-subtitle"/>
+        </VBox>
+
+        <!-- Query form -->
+        <VBox styleClass="section-card" spacing="16">
+            <Label text="Analysis Parameters" styleClass="section-title"/>
+            <GridPane hgap="20" vgap="14">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="34"/>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="33"/>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="33"/>
+                </columnConstraints>
+
+                <VBox spacing="7" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <Label text="POLITICAL AGENT" styleClass="form-label"/>
+                    <ComboBox fx:id="cbAgent" promptText="Select agent..." maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="7" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <Label text="START DATE" styleClass="form-label"/>
+                    <DatePicker fx:id="dpStart" maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="7" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                    <Label text="END DATE" styleClass="form-label"/>
+                    <DatePicker fx:id="dpEnd" maxWidth="Infinity"/>
+                </VBox>
+            </GridPane>
+
+            <HBox spacing="12">
+                <Button text="  Analyse Income" styleClass="btn-primary" onAction="#handleAnalyse"/>
+                <Button text="Clear" styleClass="btn-ghost" onAction="#handleClear"/>
+            </HBox>
+
+        </VBox>
+
+        <!-- Results -->
+        <VBox fx:id="resultCard" spacing="16" managed="false" visible="false">
+
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Income Evolution Report" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblAgentResult" style="-fx-font-size:12px; -fx-text-fill:#1E40AF; -fx-font-weight:bold;"/>
+            </HBox>
+
+            <!-- Empty state (AC6) -->
+            <VBox fx:id="emptyResult" styleClass="section-card" alignment="CENTER" spacing="8"
+                  style="-fx-padding: 40;" managed="false" visible="false">
+                <Label text="No data for this period"
+                       style="-fx-font-size:15px;-fx-font-weight:700;-fx-text-fill:#334155;"/>
+                <Label text="There are no VALIDATED declarations in this period for this agent."
+                       style="-fx-font-size:12px;-fx-text-fill:#94a3b8;"/>
+            </VBox>
+
+            <VBox fx:id="dataBox" spacing="16">
+
+                <!-- Single-declaration warning (AC5) -->
+                <Label fx:id="lblWarning"
+                       text="Only 1 validated declaration in this period — evolution/variation between declarations cannot be calculated."
+                       wrapText="true" managed="false" visible="false"
+                       style="-fx-background-color:#fef3c7; -fx-text-fill:#92400e; -fx-padding:10 14 10 14; -fx-background-radius:8; -fx-font-size:12px;"/>
+
+                <!-- KPI row -->
+                <GridPane hgap="16" vgap="16">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="34"/>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33"/>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33"/>
+                    </columnConstraints>
+
+                    <VBox GridPane.columnIndex="0" styleClass="metric-card" spacing="10">
+                        <Label text="DECLARATIONS ANALYSED" styleClass="metric-label"/>
+                        <Label fx:id="lblKpiDecls" text="—" styleClass="metric-value,metric-value-blue"/>
+                        <Label text="validated, in the period" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+                    </VBox>
+
+                    <VBox GridPane.columnIndex="1" styleClass="metric-card" spacing="10">
+                        <Label text="LATEST TOTAL INCOME" styleClass="metric-label"/>
+                        <Label fx:id="lblKpiLatest" text="—" styleClass="metric-value,metric-value-green"/>
+                        <Label fx:id="lblKpiLatestHint" text="most recent declaration" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+                    </VBox>
+
+                    <VBox GridPane.columnIndex="2" styleClass="metric-card" spacing="10">
+                        <Label text="OVERALL VARIATION" styleClass="metric-label"/>
+                        <Label fx:id="lblKpiVariation" text="—" styleClass="metric-value,metric-value-slate"/>
+                        <Label fx:id="lblKpiVariationHint" text="first vs. last declaration" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+                    </VBox>
+                </GridPane>
+
+                <!-- Chart -->
+                <VBox styleClass="section-card" spacing="10">
+                    <Label text="Income by Source per Declaration" styleClass="section-title"/>
+                    <StackedBarChart fx:id="chart" prefHeight="320" animated="false" legendSide="BOTTOM">
+                        <xAxis><CategoryAxis fx:id="chartX" label="Declaration"/></xAxis>
+                        <yAxis><NumberAxis fx:id="chartY" label="Income (EUR)"/></yAxis>
+                    </StackedBarChart>
+                </VBox>
+
+                <!-- Evolution table -->
+                <VBox styleClass="section-card" spacing="10">
+                    <Label text="Evolution Between Declarations" styleClass="section-title"/>
+                    <TableView fx:id="tblEvolution" prefHeight="200">
+                        <columns>
+                            <TableColumn fx:id="colDate"   text="Submitted"        prefWidth="120"/>
+                            <TableColumn fx:id="colYear"   text="Ref. Year"        prefWidth="80"/>
+                            <TableColumn fx:id="colTotal"  text="Total Income"     prefWidth="150"/>
+                            <TableColumn fx:id="colAbsVar" text="Variation (EUR)"  prefWidth="150"/>
+                            <TableColumn fx:id="colRelVar" text="Variation (%)"    prefWidth="120"/>
+                        </columns>
+                        <placeholder><Label text="No income data" style="-fx-text-fill:#94a3b8;"/></placeholder>
+                    </TableView>
+                </VBox>
+
+            </VBox>
+        </VBox>
+
+    </VBox>
+</ScrollPane>

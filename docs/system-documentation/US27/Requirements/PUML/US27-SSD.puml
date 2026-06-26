@@ -1,0 +1,44 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title System Sequence Diagram (SSD) - US27: Assess a Complaint
+
+actor "Ethics Committee Member" as ECM
+participant ":System" as S
+
+activate ECM
+ECM -> S : starts the complaint assessment process
+activate S
+S --> ECM : presents list of non-closed complaints
+deactivate S
+
+ECM -> S : selects a complaint
+activate S
+S --> ECM : presents full complaint details and requests assessment result
+deactivate S
+
+alt result is INVALID
+    ECM -> S : selects INVALID and provides assessment reason
+    activate S
+    note right of S
+      BR26: reason is mandatory
+      when result is INVALID.
+      BR27: status transitions
+      to CLOSED.
+    end note
+    S --> ECM : confirms complaint assessed as INVALID and closed
+    deactivate S
+else result is VALID
+    ECM -> S : selects VALID
+    activate S
+    note right of S
+      BR27: status transitions
+      to CLOSED.
+    end note
+    S --> ECM : confirms complaint assessed as VALID and closed
+    deactivate S
+end
+
+deactivate ECM
+@enduml

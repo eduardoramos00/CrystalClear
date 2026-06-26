@@ -1,0 +1,38 @@
+@startuml US07-SSD
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Political Agent" as Agent
+participant ":System" as System
+
+activate Agent
+
+    Agent -> System : asks to consult submitted declarations
+    activate System
+
+        alt declarations exist
+
+            System --> Agent : displays list of submitted declarations\n(type, submission date, reference year, status)
+
+        else no declarations submitted
+
+            System --> Agent : informs that no declarations\nhave been submitted yet
+
+        end
+
+    deactivate System
+
+    Agent -> System : selects a declaration
+    activate System
+
+        System --> Agent : displays full declaration content:\nall sections and items,\nand any Ethics Committee comments\n(if status is REJECTED)
+
+    deactivate System
+
+deactivate Agent
+
+@enduml

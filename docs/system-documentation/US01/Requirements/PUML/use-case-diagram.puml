@@ -1,0 +1,51 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Use Case Diagram - US01 (Functional Decomposition)
+
+left to right direction
+
+actor "Future User" as FU
+
+rectangle "Transparency Portal System" {
+    usecase "US01 - Request Platform Registration" as UC01
+    usecase "Enter Identification Data" as EnterData
+    usecase "Select Role" as SelectRole
+    usecase "Provide Role-Specific Data" as RoleData
+    usecase "Validate Password" as ValidatePwd
+}
+
+FU --> UC01
+
+UC01 ..> EnterData : <<include>>
+UC01 ..> SelectRole : <<include>>
+UC01 ..> ValidatePwd : <<include>>
+SelectRole <.. RoleData : <<extend>>
+
+note right of SelectRole
+  **Available Roles:**
+  - Political Agent
+  - Ordinary Citizen
+  - Journalist
+  - Ethics Committee
+  - System Administrator
+end note
+
+note right of RoleData
+  **Extension Point:**
+  If Journalist: Enter Press Card.
+  If Citizen: Enter National ID.
+  If Political Agent: Enter National ID,
+  select Political Role & elected Institution.
+end note
+
+note bottom of ValidatePwd
+  **Password Rules:**
+  Exactly seven alphanumeric characters,
+  including three capital letters
+  and two digits.
+end note
+
+@enduml

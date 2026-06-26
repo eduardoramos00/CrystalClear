@@ -1,0 +1,34 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide methods
+left to right direction
+
+title US08 - Relevant Domain Model Excerpt
+
+class EthicsCommitteeMember
+
+class PoliticalAgent {
+    - nationalIdNumber
+}
+
+class AssetDeclaration {
+    - declarationType
+    - submissionDate
+    - status
+}
+
+class DeclarationComment {
+    - section
+    - text
+    - createdAt
+}
+
+PoliticalAgent "1" --> "0..*" AssetDeclaration : submits >
+
+EthicsCommitteeMember "0..1" --> "0..*" AssetDeclaration : validates >
+
+EthicsCommitteeMember "1" --> "0..*" DeclarationComment : writes >
+
+AssetDeclaration "1" *--> "0..*" DeclarationComment : has >
+
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title System Sequence Diagram (SSD) - US01 (Request Platform Registration)
+
+actor "Future User" as FU
+participant ":System" as S
+
+activate FU
+FU -> S : starts registration process
+activate S
+S --> FU : requests user identification data (e.g., name, email, password) and role selection
+deactivate S
+
+FU -> S : enters requested data and selects role
+activate S
+
+opt role is Political Agent
+    S --> FU : requests specific political role and elected Institution
+    deactivate S
+    FU -> S : selects political role and Institution
+    activate S
+end
+
+alt valid data and password rules met
+    S --> FU : records registration request and informs success (pending admin approval)
+else invalid data or password rules not met
+    S --> FU : informs error and requests to correct data
+end
+deactivate S
+
+deactivate FU
+@enduml

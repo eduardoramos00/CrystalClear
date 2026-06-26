@@ -1,0 +1,32 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title System Sequence Diagram (SSD) - US37: Export Declaration Data to Entities and Relationships CSV
+
+actor "Product Owner" as PO
+participant ":System" as S
+
+activate PO
+PO -> S : starts the family network export
+activate S
+S --> PO : requests target paths for entities.csv and relationships.csv\n(defaults: data/entities.csv, data/relationships.csv)
+deactivate S
+
+PO -> S : confirms paths (or provides custom paths)
+activate S
+note right of S
+  Processes all VALIDATED declarations.
+  Extracts person entities (agents + family members).
+  Extracts declared family relationships.
+  Applies inference rules (AC1):
+    - Symmetric (SPOUSE ↔ SPOUSE)
+    - Inverse (CHILD ↔ PARENT, GRANDCHILD ↔ GRANDPARENT)
+    - Transitive (CHILD of CHILD → GRANDPARENT)
+  Writes entities.csv and relationships.csv.
+end note
+S --> PO : reports row counts and confirms both files written
+deactivate S
+
+deactivate PO
+@enduml

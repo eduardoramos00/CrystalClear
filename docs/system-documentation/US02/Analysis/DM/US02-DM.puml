@@ -1,0 +1,66 @@
+@startuml
+skinparam style strictuml
+hide methods
+
+title US02 - Domain Model Excerpt (Registration Management)
+
+class Administrator {
+}
+
+abstract class User {
+  - name
+  - email
+  - password
+}
+
+abstract class RegistrationRequest {
+  - name
+  - email
+  - password
+  - role
+  - status
+  - requestedAt
+  - processedAt
+  - rejectionReason
+}
+
+' Subclasses de Pedido (Exatamente como no DM v10.0)
+class CitizenRegistrationRequest
+class JournalistRegistrationRequest
+class PoliticalAgentRegistrationRequest
+class AdministratorRegistrationRequest
+class EthicsCommitteeRegistrationRequest
+
+enum RegistrationRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+' Relações de Herança (Users)
+User <|-- Citizen
+User <|-- Journalist
+User <|-- PoliticalAgent
+User <|-- Administrator
+User <|-- EthicsCommitteeMember
+
+' Relações de Herança (Requests)
+RegistrationRequest <|-- CitizenRegistrationRequest
+RegistrationRequest <|-- JournalistRegistrationRequest
+RegistrationRequest <|-- PoliticalAgentRegistrationRequest
+RegistrationRequest <|-- AdministratorRegistrationRequest
+RegistrationRequest <|-- EthicsCommitteeRegistrationRequest
+
+' Relações de Associação
+Administrator "1" --> "0..*" RegistrationRequest : processes >
+RegistrationRequest ..> RegistrationRequestStatus
+
+' Notas de Regras de Negócio (O toque de mestre do ISEP)
+note bottom of RegistrationRequest
+  **BR03:** When APPROVED, the system creates
+  a User of the corresponding subclass.
+  **BR12:** rejectionReason is mandatory
+  when status is REJECTED.
+end note
+
+@enduml

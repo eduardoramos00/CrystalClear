@@ -1,0 +1,224 @@
+@startuml
+title US02 - Design Class Diagram (Accept or Reject Registration Requests)
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "UI" {
+  class ReviewRequestUI {
+    + run(): void
+    - displayRequest(request: RegistrationRequest): void
+  }
+}
+
+package "Controller" {
+  class ReviewRequestController {
+    - selectedRequest: RegistrationRequest
+    - currentAdmin: Administrator
+    + getPendingRequests(): List<RegistrationRequest>
+    + selectRequest(index: int): RegistrationRequest
+    + approve(): void
+    + reject(reason: String): void
+    - ensureRequestSelected(): void
+  }
+}
+
+package "Service" {
+  class ReviewRequestService <<Service>> {
+    - emailService: EmailNotificationService
+    + ReviewRequestService(emailService: EmailNotificationService)
+    + getPendingRequests(): List<RegistrationRequest>
+    + approve(request: RegistrationRequest,\n  admin: Administrator): void
+    + reject(request: RegistrationRequest,\n  reason: String, admin: Administrator): void
+    - buildUser(request: RegistrationRequest): User
+  }
+}
+
+package "Repository" {
+  class RegistrationRequestRepository <<Repository>> {
+    + save(request: RegistrationRequest): void
+    + findAll(): List<RegistrationRequest>
+    + findPending(): List<RegistrationRequest>
+  }
+
+  class UserRepository <<Repository>> {
+    + save(user: User): void
+    + findAll(): List<User>
+    + findByEmail(email: String): User
+  }
+}
+
+package "Email" <<Infrastructure>> {
+
+  interface EmailNotificationService <<interface>> {
+    + sendApprovalNotification(email: String, name: String): void
+    + sendRejectionNotification(email: String,\n  name: String, reason: String): void
+  }
+
+  class GmailEmailService {
+    + sendApprovalNotification(email: String, name: String): void
+    + sendRejectionNotification(email: String,\n  name: String, reason: String): void
+  }
+
+  class DeiEmailService {
+    + sendApprovalNotification(email: String, name: String): void
+    + sendRejectionNotification(email: String,\n  name: String, reason: String): void
+  }
+
+  class EmailServiceFactory <<Factory>> {
+    + {static} create(): EmailNotificationService
+  }
+
+  GmailEmailService .up.|> EmailNotificationService
+  DeiEmailService .up.|> EmailNotificationService
+
+  note bottom of EmailServiceFactory
+    AC2: Reads "email.provider" from
+    config/email.properties and returns
+    the matching EmailNotificationService
+    implementation (gmail → GmailEmailService,
+    dei → DeiEmailService).
+  end note
+}
+
+package "Domain" {
+
+  class Administrator {
+    - name: String
+    - email: String
+    - password: String
+  }
+
+  abstract class RegistrationRequest {
+    - name: String
+    - email: String
+    - password: String
+    - role: UserRole
+    - status: RegistrationRequestStatus
+    - requestedAt: LocalDate
+    - processedAt: LocalDate
+    - rejectionReason: String
+    + approve(): void
+    + reject(reason: String): void
+    + isPending(): boolean
+    + getRole(): UserRole
+    + getName(): String
+    + getEmail(): String
+    + getPassword(): String
+  }
+
+  class CitizenRegistrationRequest {
+    - nationalIdNumber: String
+    + getNationalIdNumber(): String
+  }
+
+  class JournalistRegistrationRequest {
+    - pressCardNumber: String
+    + getPressCardNumber(): String
+  }
+
+  class PoliticalAgentRegistrationRequest {
+    - nationalIdNumber: String
+    - politicalRole: PoliticalRole
+    - electedAt: Institution
+    + getNationalIdNumber(): String
+    + getPoliticalRole(): PoliticalRole
+    + getElectedAt(): Institution
+  }
+
+  class AdministratorRegistrationRequest {}
+  class EthicsCommitteeRegistrationRequest {}
+
+  CitizenRegistrationRequest -up-|> RegistrationRequest
+  JournalistRegistrationRequest -up-|> RegistrationRequest
+  PoliticalAgentRegistrationRequest -up-|> RegistrationRequest
+  AdministratorRegistrationRequest -up-|> RegistrationRequest
+  EthicsCommitteeRegistrationRequest -up-|> RegistrationRequest
+
+  abstract class User {
+    - name: String
+    - email: String
+    - password: String
+  }
+
+  class Citizen {
+    - nationalIdNumber: String
+  }
+
+  class Journalist {
+    - pressCardNumber: String
+  }
+
+  class PoliticalAgent {
+    - nationalIdNumber: String
+  }
+
+  class EthicsCommitteeMember {}
+
+  Citizen -up-|> User
+  Journalist -up-|> User
+  PoliticalAgent -up-|> User
+  Administrator -up-|> User
+  EthicsCommitteeMember -up-|> User
+
+  enum RegistrationRequestStatus {
+    PENDING
+    APPROVED
+    REJECTED
+  }
+
+  enum UserRole {
+    CITIZEN
+    JOURNALIST
+    POLITICAL_AGENT
+    ADMINISTRATOR
+    ETHICS_COMMITTEE_MEMBER
+  }
+}
+
+' ── Layer connections ─────────────────────────────────────────────────
+
+ReviewRequestUI ..> ReviewRequestController
+
+ReviewRequestController ..> ReviewRequestService
+ReviewRequestController ..> RegistrationRequestRepository
+ReviewRequestController ..> EmailServiceFactory
+
+ReviewRequestService ..> RegistrationRequestRepository
+ReviewRequestService ..> UserRepository
+ReviewRequestService ..> RegistrationRequest
+ReviewRequestService ..> User
+ReviewRequestService o--> EmailNotificationService
+
+EmailServiceFactory ..> EmailNotificationService
+
+' ── Domain associations ───────────────────────────────────────────────
+
+RegistrationRequest ..> RegistrationRequestStatus
+RegistrationRequest ..> UserRole
+
+RegistrationRequest "0..*" --> "0..1" Administrator : processed by >
+
+UserRepository ..> User
+RegistrationRequestRepository ..> RegistrationRequest
+
+note bottom of ReviewRequestService
+  BR03: buildUser() switches on UserRole
+  to instantiate the correct User subclass
+  (Citizen, Journalist, PoliticalAgent,
+  Administrator, EthicsCommitteeMember).
+  Only called on APPROVE path.
+  AC1: After approve() or reject(), calls
+  emailService.sendApprovalNotification()
+  or sendRejectionNotification() accordingly.
+end note
+
+note bottom of RegistrationRequest
+  BR03: approve() sets status=APPROVED
+  and processedAt=today.
+  BR12: reject(reason) throws
+  IllegalArgumentException if reason
+  is null or blank; sets status=REJECTED.
+end note
+
+@enduml

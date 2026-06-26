@@ -1,0 +1,120 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title Sequence Diagram (SD) - US08: Validate a Submitted Declaration of Interests
+
+actor "Ethics Committee Member" as ECM
+participant ":ValidateDeclarationUI" as UI
+participant ":ValidateDeclarationController" as CTRL
+participant ":DeclarationOfInterestsRepository" as DEC_REPO
+participant "service:DeclarationValidationService" as SERV
+participant "declaration:DeclarationOfInterests" as DECL
+
+activate ECM
+ECM -> UI : starts declaration validation
+activate UI
+
+UI -> CTRL : getSubmittedDeclarations()
+activate CTRL
+
+CTRL -> DEC_REPO : findByStatus(SUBMITTED)
+activate DEC_REPO
+DEC_REPO --> CTRL : submittedDeclarationsList
+deactivate DEC_REPO
+
+CTRL --> UI : submittedDeclarationsList
+deactivate CTRL
+
+UI --> ECM : presents submitted declarations list
+deactivate UI
+
+ECM -> UI : selects declaration
+activate UI
+
+UI -> CTRL : getDeclarationDetails(index)
+activate CTRL
+
+CTRL -> DEC_REPO : findByIndex(index)
+activate DEC_REPO
+DEC_REPO --> CTRL : declaration\n(with sections and items)
+deactivate DEC_REPO
+
+CTRL --> UI : declaration
+deactivate CTRL
+
+UI --> ECM : displays declaration details\n(sections and items)
+deactivate UI
+
+ECM -> UI : reviews declaration and enters validation decision
+activate UI
+
+alt declaration is correct
+
+    UI -> CTRL : validateAsCorrect()
+    activate CTRL
+
+    CTRL -> SERV : validateAsCorrect(selectedDeclaration, member)
+    activate SERV
+
+    SERV -> DECL : validateBy(member)
+    activate DECL
+    DECL --> SERV : declaration validated
+    deactivate DECL
+
+    SERV --> CTRL : validationResultDTO
+    deactivate SERV
+
+    CTRL --> UI : validationResultDTO
+    deactivate CTRL
+
+else declaration has inconsistencies
+
+    ECM -> UI : marks declaration as incorrect
+
+    UI --> ECM : requests section/item reference\nand comment text
+
+    loop for each inconsistency
+        ECM -> UI : provides target and comment text
+    end
+
+    ECM -> UI : confirms rejection
+
+    UI -> CTRL : validateAsIncorrect(comments)
+    activate CTRL
+
+    CTRL -> SERV : validateAsIncorrect(selectedDeclaration, comments, member)
+    activate SERV
+
+    note over SERV
+      AC2: When incorrect, the section/item
+      with inconsistencies must be commented.
+    end note
+
+    loop for each comment
+        SERV -> DECL : addComment(targetSection, targetItem,\ncommentText, member)
+        activate DECL
+        DECL --> SERV : comment added
+        deactivate DECL
+    end
+
+    SERV -> DECL : rejectBy(member)
+    activate DECL
+    DECL --> SERV : declaration rejected
+    deactivate DECL
+
+    SERV --> CTRL : validationResultDTO
+    deactivate SERV
+
+    CTRL --> UI : validationResultDTO
+    deactivate CTRL
+
+    UI --> ECM : displays updated declaration\nwith inserted comments
+
+end
+
+UI --> ECM : informs validation result\nand updated declaration status
+deactivate UI
+deactivate ECM
+
+@enduml

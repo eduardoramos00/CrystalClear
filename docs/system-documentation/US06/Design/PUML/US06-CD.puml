@@ -1,0 +1,262 @@
+@startuml
+title US06 - Design Class Diagram (Sprint 3)
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "UI" {
+  class SubmitDeclarationUI {
+    + run(): void
+  }
+}
+
+package "Controller" {
+  class SubmitDeclarationController {
+    + getMandates(): List
+    + getPreviousDeclarations(mandate: Mandate): List
+    + importDeclarationData(declaration: DeclarationOfInterests): ImportedItemsDTO
+    + getInstitutions(): List
+    + getCompanies(): List
+    + getFunctions(): List
+    + prepareDeclarationSummary(mandate: Mandate,\n  declarationType: DeclarationType,\n  referenceYear: int, submissionDate: LocalDate,\n  positions: List, incomes: List, assets: List,\n  participations: List, familyMembers: List): DeclarationSummaryDTO
+    + confirmSubmission(): DeclarationSummaryDTO
+  }
+}
+
+package "Service" {
+  class DeclarationSubmissionService <<Service>> {
+    + importItems(declaration: DeclarationOfInterests): ImportedItemsDTO
+    + prepareDeclaration(mandate: Mandate,\n  declarationType: DeclarationType,\n  referenceYear: int, submissionDate: LocalDate,\n  positions: List, incomes: List, assets: List,\n  participations: List, familyMembers: List): DeclarationSummaryDTO
+    + submitPreparedDeclaration(): DeclarationOfInterests
+    - validateDates(positions: List, incomes: List): void
+    - validateBusinessParticipations(participations: List): void
+    - validateDeclarationType(mandate: Mandate,\n  declarationType: DeclarationType): void
+  }
+}
+
+package "Repository" {
+  class MandateRepository <<Repository>> {
+    + findByPoliticalAgent(agent: PoliticalAgent): List
+    + save(mandate: Mandate): void
+  }
+
+  class InstitutionRepository <<Repository>> {
+    + findAll(): List
+    + findByType(type: InstitutionType): List
+    + save(institution: Institution): void
+  }
+
+  class FunctionRepository <<Repository>> {
+    + findAll(): List
+    + save(function: Function): void
+  }
+
+  class DeclarationOfInterestsRepository <<Repository>> {
+    + save(declaration: DeclarationOfInterests): void
+    + findAll(): List
+    + findByMandate(mandate: Mandate): List
+  }
+}
+
+package "Domain" {
+
+  class PoliticalAgent {
+    - name: String
+    - nationalIdNumber: String
+    + submitDeclaration(declaration: DeclarationOfInterests): void
+    + getDeclarations(): List
+  }
+
+  class Mandate {
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - politicalRole: PoliticalRole
+    - description: String
+  }
+
+  class DeclarationOfInterests {
+    - declarationType: DeclarationType
+    - submissionDate: LocalDate
+    - referenceYear: int
+    - status: DeclarationStatus
+    + addSection(section: Section): void
+    + setStatus(status: DeclarationStatus): void
+    + getProfessionalPositionSection(): ProfessionalPositionSection
+    + getIncomeSection(): IncomeSection
+    + getAssetSection(): AssetSection
+    + getBusinessParticipationSection(): BusinessParticipationSection
+    + getHouseholdSection(): HouseholdSection
+  }
+
+  abstract class Section {}
+
+  class ProfessionalPositionSection {
+    + addItem(item: ProfessionalPositionItem): void
+    + getItems(): List
+  }
+
+  class IncomeSection {
+    + addItem(item: IncomeItem): void
+    + getItems(): List
+  }
+
+  class AssetSection {
+    + addItem(item: AssetItem): void
+    + getItems(): List
+  }
+
+  class BusinessParticipationSection {
+    + addItem(item: BusinessParticipationItem): void
+    + getItems(): List
+  }
+
+  class HouseholdSection {
+    + addItem(member: FamilyMember): void
+    + getItems(): List
+  }
+
+  ProfessionalPositionSection -up-|> Section
+  IncomeSection -up-|> Section
+  AssetSection -up-|> Section
+  BusinessParticipationSection -up-|> Section
+  HouseholdSection -up-|> Section
+
+  abstract class Item {}
+
+  abstract class AssetItem {
+    - estimatedValue: double
+    - acquisitionDate: LocalDate
+  }
+
+  AssetItem -up-|> Item
+
+  class RealEstate {
+    - description: String
+    - assetType: AssetType
+    - address: String
+  }
+
+  class Vehicle {
+    - description: String
+    - vehicleType: VehicleType
+    - licensePlate: String
+  }
+
+  RealEstate -up-|> AssetItem
+  Vehicle -up-|> AssetItem
+
+  class ProfessionalPositionItem {
+    - positionType: PositionType
+    - payment: double
+    - startDate: LocalDate
+    - endDate: LocalDate
+  }
+
+  class IncomeItem {
+    - amount: double
+    - description: String
+    - source: IncomeSource
+    - startDate: LocalDate
+    - endDate: LocalDate
+  }
+
+  class BusinessParticipationItem {
+    - acquisitionCost: double
+    - marketValue: double
+    - participationType: ParticipationType
+    - percentageStake: Double
+  }
+
+  class FamilyMember {
+    - name: String
+    - birthDate: LocalDate
+    - familyRelationshipType: FamilyRelationshipType
+  }
+
+  ProfessionalPositionItem -up-|> Item
+  IncomeItem -up-|> Item
+  BusinessParticipationItem -up-|> Item
+  FamilyMember -up-|> Item
+
+  class Institution {
+    - name: String
+    - institutionType: InstitutionType
+  }
+
+  class Function {
+    - name: String
+  }
+
+  class Municipality {
+    - name: String
+  }
+
+  class Parish {
+    - name: String
+  }
+}
+
+package "DTO" {
+  class DeclarationSummaryDTO <<DTO>> {
+    - declarationType: DeclarationType
+    - submissionDate: LocalDate
+    - referenceYear: int
+    - status: DeclarationStatus
+    - positions: List
+    - incomes: List
+    - assets: List
+    - participations: List
+    - familyMembers: List
+  }
+
+  class ImportedItemsDTO <<DTO>> {
+    - positions: List
+    - incomes: List
+    - assets: List
+    - participations: List
+    - familyMembers: List
+  }
+}
+
+' UI -> Controller
+SubmitDeclarationUI ..> SubmitDeclarationController
+
+' Controller -> Repositories & Service
+SubmitDeclarationController ..> MandateRepository
+SubmitDeclarationController ..> InstitutionRepository
+SubmitDeclarationController ..> FunctionRepository
+SubmitDeclarationController ..> DeclarationOfInterestsRepository
+SubmitDeclarationController ..> DeclarationSubmissionService
+
+' Service -> DTOs & Declaration
+DeclarationSubmissionService ..> DeclarationSummaryDTO
+DeclarationSubmissionService ..> ImportedItemsDTO
+DeclarationSubmissionService ..> DeclarationOfInterests
+
+' Repositories -> Domain
+MandateRepository ..> Mandate
+InstitutionRepository ..> Institution
+FunctionRepository ..> Function
+DeclarationOfInterestsRepository ..> DeclarationOfInterests
+
+' Domain associations
+PoliticalAgent "1" --> "0..*" Mandate : exercises >
+PoliticalAgent "1" --> "0..*" DeclarationOfInterests : submits >
+DeclarationOfInterests "0..*" --> "1" Mandate : pertains to >
+DeclarationOfInterests "1" *--> "5" Section : has >
+
+ProfessionalPositionSection "1" *--> "0..*" ProfessionalPositionItem : contains >
+IncomeSection "1" *--> "0..*" IncomeItem : contains >
+AssetSection "1" *--> "0..*" AssetItem : contains >
+BusinessParticipationSection "1" *--> "0..*" BusinessParticipationItem : contains >
+HouseholdSection "1" *--> "0..*" FamilyMember : contains >
+
+ProfessionalPositionItem "0..*" --> "1" Institution : at >
+ProfessionalPositionItem "0..*" --> "1..*" Function : performs >
+IncomeItem "0..*" --> "0..1" Institution : granted by >
+BusinessParticipationItem "0..*" --> "1" Institution : holds stake in >
+
+RealEstate "0..*" --> "1" Municipality : municipality >
+RealEstate "0..*" --> "0..1" Parish : parish >
+
+@enduml

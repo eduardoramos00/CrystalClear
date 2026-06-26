@@ -1,0 +1,140 @@
+@startuml
+title US01 - Design Class Diagram (Request Platform Registration)
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "UI" {
+  class RegisterUserUI {
+    + run(): void
+    - selectRole(): UserRole
+    - selectPoliticalRole(): PoliticalRole
+    - selectInstitution(): Institution
+  }
+}
+
+package "Controller" {
+  class RegisterUserController {
+    + getInstitutions(): List<Institution>
+    + submitRequest(dto: RegistrationRequestDTO): RegistrationRequest
+  }
+}
+
+package "Service" {
+  class RegisterUserService <<Service>> {
+    + getInstitutions(): List<Institution>
+    + createRequest(dto: RegistrationRequestDTO): RegistrationRequest
+    - buildRequest(dto: RegistrationRequestDTO): RegistrationRequest
+  }
+}
+
+package "DTO" {
+  class RegistrationRequestDTO <<DTO>> {
+    - name: String
+    - email: String
+    - password: String
+    - role: UserRole
+    - nationalIdNumber: String
+    - pressCardNumber: String
+    - politicalRole: PoliticalRole
+    - electedAt: Institution
+  }
+}
+
+package "Repository" {
+  class InstitutionRepository <<Repository>> {
+    + findAll(): List<Institution>
+    + findByType(type: InstitutionType): List<Institution>
+    + save(institution: Institution): void
+  }
+
+  class RegistrationRequestRepository <<Repository>> {
+    + save(request: RegistrationRequest): void
+    + findAll(): List<RegistrationRequest>
+    + findPending(): List<RegistrationRequest>
+  }
+}
+
+package "Domain" {
+  abstract class RegistrationRequest {
+    - name: String
+    - email: String
+    - password: String
+    - role: UserRole
+    - status: RegistrationRequestStatus
+    - requestedAt: LocalDate
+    - processedAt: LocalDate
+    - rejectionReason: String
+    + approve(): void
+    + reject(reason: String): void
+    + isPending(): boolean
+  }
+
+  class CitizenRegistrationRequest {
+    - nationalIdNumber: String
+  }
+
+  class JournalistRegistrationRequest {
+    - pressCardNumber: String
+  }
+
+  class PoliticalAgentRegistrationRequest {
+    - nationalIdNumber: String
+    - politicalRole: PoliticalRole
+    - electedAt: Institution
+  }
+
+  class AdministratorRegistrationRequest {}
+  class EthicsCommitteeRegistrationRequest {}
+
+  CitizenRegistrationRequest -up-|> RegistrationRequest
+  JournalistRegistrationRequest -up-|> RegistrationRequest
+  PoliticalAgentRegistrationRequest -up-|> RegistrationRequest
+  AdministratorRegistrationRequest -up-|> RegistrationRequest
+  EthicsCommitteeRegistrationRequest -up-|> RegistrationRequest
+
+  class Institution {
+    - name: String
+    - institutionType: InstitutionType
+  }
+
+  enum UserRole {
+    CITIZEN
+    JOURNALIST
+    POLITICAL_AGENT
+    ADMINISTRATOR
+    ETHICS_COMMITTEE_MEMBER
+  }
+
+  enum PoliticalRole {
+    DEPUTY
+    MINISTER
+    COUNCILLOR
+    MAYOR
+    PARISH_COUNCIL_PRESIDENT
+  }
+
+  enum RegistrationRequestStatus {
+    PENDING
+    APPROVED
+    REJECTED
+  }
+}
+
+' Layer connections
+RegisterUserUI ..> RegisterUserController
+RegisterUserController ..> RegisterUserService
+RegisterUserController ..> RegistrationRequestDTO
+RegisterUserService ..> InstitutionRepository
+RegisterUserService ..> RegistrationRequestRepository
+RegisterUserService ..> RegistrationRequestDTO
+RegisterUserService ..> RegistrationRequest
+
+RegistrationRequestRepository ..> RegistrationRequest
+InstitutionRepository ..> Institution
+
+PoliticalAgentRegistrationRequest "0..*" --> "1" Institution : elected at >
+RegistrationRequest ..> UserRole
+RegistrationRequest ..> RegistrationRequestStatus
+
+@enduml

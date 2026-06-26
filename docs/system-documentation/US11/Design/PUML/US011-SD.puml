@@ -1,0 +1,72 @@
+@startuml US011-SD
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Citizen/Journalist" as Actor
+participant "ui:ConsultPolitical\nAgentAssetsUI" as UI
+participant "ctrl:ConsultPolitical\nAgentAssetsController" as CTRL
+participant "repo:PoliticalAgent\nRepository" as PARepo
+participant "declRepo:Declaration\nRepository" as DeclRepo
+participant "decl:DeclarationOf\nInterests" as Decl
+participant "as:AssetSection" as AS
+
+activate Actor
+Actor -> UI : asks to consult assets\nof a political agent
+activate UI
+
+UI -> CTRL : getAllPoliticalAgents()
+activate CTRL
+
+CTRL -> PARepo : findAll()
+activate PARepo
+PARepo --> CTRL : agents : List<PoliticalAgent>
+deactivate PARepo
+
+CTRL --> UI : agents : List<PoliticalAgent>
+deactivate CTRL
+
+UI --> Actor : shows list of\nregistered political agents
+
+Actor -> UI : selects political agent\nand inputs consultationDate
+activate UI #DarkGray
+
+UI -> CTRL : getAssets(agentId, consultationDate)
+activate CTRL
+
+CTRL -> DeclRepo : findMostRecentValidatedByAgentBefore(\nagentId, consultationDate)
+activate DeclRepo
+DeclRepo --> CTRL : decl : DeclarationOfInterests
+deactivate DeclRepo
+
+alt no VALIDATED declaration found
+
+    CTRL --> UI : no assets found
+    UI --> Actor : informs that no validated\nassets exist for the given\nagent and date
+
+else VALIDATED declaration found
+
+    CTRL -> Decl : getAssetSection()
+    activate Decl
+    Decl --> CTRL : as : AssetSection
+    deactivate Decl
+
+    CTRL -> AS : getItems()
+    activate AS
+    AS --> CTRL : items : List<AssetItem>
+    deactivate AS
+
+    note over CTRL : Applies role-based visibility filter:\nCitizen → location restricted to Parish\nJournalist → full location detail\nCreates AssetDTO list accordingly
+
+    CTRL --> UI : assets : List<AssetDTO>
+    UI --> Actor : displays assets with\nlocation detail adjusted\nto user role
+
+end
+
+deactivate CTRL
+deactivate UI
+
+@enduml

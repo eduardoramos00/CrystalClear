@@ -1,0 +1,492 @@
+@startuml Domain_Model_Sprint1_v10
+
+title Transparency Portal — Conceptual Domain Model (Sprint 1 - v10.0)
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam class {
+  BackgroundColor White
+  BorderColor #2C3E50
+  ArrowColor #2C3E50
+}
+skinparam enum {
+  BackgroundColor #F0F4F8
+  BorderColor #7F8C8D
+}
+
+skinparam nodesep 80
+skinparam ranksep 80
+skinparam padding 5
+
+' ─────────────────────────────────────
+'  ENUMS
+' ─────────────────────────────────────
+
+enum AssetDeclarationType {
+  INITIAL
+  REGULAR
+  EXCEPTIONAL
+}
+
+enum DeclarationStatus {
+  SUBMITTED
+  VALIDATED
+  NEEDS_CORRECTION
+  REJECTED
+}
+
+enum InstitutionType {
+  COMPANY
+  POLITICAL_PARTY
+  FOUNDATION
+  INSTITUTE
+  ASSOCIATION
+}
+
+enum PoliticalRole {
+  DEPUTY
+  MINISTER
+  COUNCILLOR
+  MAYOR
+  PARISH_COUNCIL_PRESIDENT
+}
+
+enum PositionType {
+  PUBLIC
+  PRIVATE
+  SOCIAL
+}
+
+enum AssetType {
+  URBAN
+  RURAL
+}
+
+enum VehicleType {
+  CAR
+  BOAT
+  AIRCRAFT
+  OTHER
+}
+
+enum ParticipationType {
+  QUOTA
+  SHARE
+  BOND
+  GOVERNMENT_BOND
+}
+
+enum IncomeSource {
+  SUPPORT_SUBSIDY
+  DIVIDEND
+  RENTAL
+  OTHER
+}
+
+enum ComplaintCategory {
+  CONFLICT_OF_INTEREST
+  ILLICIT_ENRICHMENT
+  OMISSION_OF_INFORMATION
+  MISCONDUCT
+  OTHER
+}
+
+enum UserRole {
+  CITIZEN
+  JOURNALIST
+  POLITICAL_AGENT
+  ADMINISTRATOR
+  ETHICS_COMMITTEE_MEMBER
+}
+
+enum RegistrationRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+' ─────────────────────────────────────
+'  USER HIERARCHY
+' ─────────────────────────────────────
+
+abstract class User {
+  - name
+  - email
+  - password
+}
+
+class Citizen {
+  - nationalIdNumber
+}
+
+class Journalist {
+  - pressCardNumber
+}
+
+class PoliticalAgent {
+  - nationalIdNumber
+}
+
+class Administrator {
+}
+
+class EthicsCommitteeMember {
+}
+
+User <|-- Citizen
+User <|-- Journalist
+User <|-- PoliticalAgent
+User <|-- Administrator
+User <|-- EthicsCommitteeMember
+
+' ─────────────────────────────────────
+'  REGISTRATION REQUEST HIERARCHY
+' ─────────────────────────────────────
+
+abstract class RegistrationRequest {
+  - name
+  - email
+  - password
+  - role
+  - status
+  - requestedAt
+  - processedAt
+  - rejectionReason
+}
+
+class CitizenRegistrationRequest {
+  - nationalIdNumber
+}
+
+class JournalistRegistrationRequest {
+  - pressCardNumber
+}
+
+class PoliticalAgentRegistrationRequest {
+  - nationalIdNumber
+  - politicalRole
+}
+
+class AdministratorRegistrationRequest {
+}
+
+class EthicsCommitteeRegistrationRequest {
+}
+
+RegistrationRequest <|-- CitizenRegistrationRequest
+RegistrationRequest <|-- JournalistRegistrationRequest
+RegistrationRequest <|-- PoliticalAgentRegistrationRequest
+RegistrationRequest <|-- AdministratorRegistrationRequest
+RegistrationRequest <|-- EthicsCommitteeRegistrationRequest
+
+' ─────────────────────────────────────
+'  CORE DOMAIN — DECLARATION
+' ─────────────────────────────────────
+
+class AssetDeclaration {
+  - declarationType
+  - submissionDate
+  - referenceYear
+  - status
+}
+
+' ─────────────────────────────────────
+'  SECTION HIERARCHY  (abstract)
+' ─────────────────────────────────────
+
+abstract class Section {
+}
+
+class AssetSection {
+}
+
+class ProfessionalPositionSection {
+}
+
+class IncomeSection {
+}
+
+class BusinessParticipationSection {
+}
+
+Section <|-- AssetSection
+Section <|-- ProfessionalPositionSection
+Section <|-- IncomeSection
+Section <|-- BusinessParticipationSection
+
+AssetDeclaration "1" *--> "0..*" Section : has >
+
+' ─────────────────────────────────────
+'  ITEM HIERARCHY  (abstract)
+' ─────────────────────────────────────
+
+abstract class Item {
+}
+
+' — Asset branch —
+abstract class AssetItem {
+  - estimatedValue
+  - acquisitionDate
+}
+
+class RealEstate {
+  - description
+  - assetType
+  - address
+}
+
+class Vehicle {
+  - description
+  - vehicleType
+  - licensePlate
+}
+
+class Stock {
+  - description
+  - ticker
+  - quantity
+}
+
+AssetItem <|-- RealEstate
+AssetItem <|-- Vehicle
+AssetItem <|-- Stock
+
+' — Other concrete Items —
+class PPositionItem {
+  - positionType
+  - startDate
+  - endDate
+}
+
+class IncomeItem {
+  - amount
+  - description
+  - source
+  - startDate
+  - endDate
+}
+
+class BPartItem {
+  - acquisitionCost
+  - marketValue
+  - participationType
+  - percentageStake
+}
+
+Item <|-- AssetItem
+Item <|-- PPositionItem
+Item <|-- IncomeItem
+Item <|-- BPartItem
+
+' — Sections contain Items —
+AssetSection               "1" *--> "0..*" AssetItem            : contains >
+ProfessionalPositionSection "1" *--> "0..*" PPositionItem       : contains >
+IncomeSection              "1" *--> "0..*" IncomeItem           : contains >
+BusinessParticipationSection "1" *--> "0..*" BPartItem          : contains >
+
+' ─────────────────────────────────────
+'  DECLARATION COMMENT
+' ─────────────────────────────────────
+
+class DeclarationComment {
+  - text
+  - createdAt
+}
+
+AssetDeclaration      "1"    *-->  "0..*" DeclarationComment    : has >
+EthicsCommitteeMember "1"    -->   "0..*" DeclarationComment    : writes >
+DeclarationComment    "0..*" -->   "0..1" Section               : refers to section >
+DeclarationComment    "0..*" -->   "0..1" Item                  : refers to item >
+
+' ─────────────────────────────────────
+'  OTHER CORE DOMAIN CLASSES
+' ─────────────────────────────────────
+
+class Mandate {
+  - startDate
+  - endDate
+  - politicalRole
+  - description
+}
+
+class Municipality {
+  - name
+}
+
+class Parish {
+  - name
+}
+
+class Institution {
+  - name
+  - taxRegistrationNumber
+  - institutionType
+  - nature
+}
+
+class Function {
+  - name
+}
+
+class Complaint {
+  - description
+  - complaintDate
+  - submittedAt
+  - category
+  - referenceNote
+  - attachment
+}
+
+' ─────────────────────────────────────
+'  RELATIONS — Association
+' ─────────────────────────────────────
+
+PoliticalAgent        "1"    *-->  "0..*" Mandate               : exercises >
+PoliticalAgent        "1"    -->   "0..*" AssetDeclaration      : submits >
+
+Administrator         "1"    -->   "0..*" RegistrationRequest   : reviews & processes >
+
+EthicsCommitteeMember "0..1" -->   "0..*" AssetDeclaration      : validates >
+
+PPositionItem         "0..*" -->   "1..*" Function              : performs >
+PPositionItem         "0..*" -->   "1"    Institution           : at >
+
+IncomeItem            "0..*" -->   "0..1" Institution           : granted by >
+
+BPartItem             "0..*" -->   "1"    Institution           : holds stake in >
+
+Citizen               "1"    -->   "0..*" Complaint             : submits >
+Complaint             "0..*" -->   "1..*" Mandate               : refers to >
+
+PoliticalAgentRegistrationRequest "0..*" --> "1" Institution    : elected at >
+
+AssetDeclaration      "0..1" -->   "0..1" AssetDeclaration      : corrects >
+
+Institution           "0..*" -->   "1"    Municipality          : located in >
+
+RealEstate            "0..*" -->   "1"    Municipality          : municipality >
+RealEstate            "0..*" -->   "0..1" Parish                : parish >
+
+Municipality          "1"    *-->  "1..*" Parish                : contains >
+
+' ─────────────────────────────────────
+'  ENUM DEPENDENCIES
+' ─────────────────────────────────────
+
+AssetDeclaration      ..> AssetDeclarationType
+AssetDeclaration      ..> DeclarationStatus
+Institution           ..> InstitutionType
+Mandate               ..> PoliticalRole
+PPositionItem         ..> PositionType
+RealEstate            ..> AssetType
+Vehicle               ..> VehicleType
+BPartItem             ..> ParticipationType
+IncomeItem            ..> IncomeSource
+Complaint             ..> ComplaintCategory
+RegistrationRequest   ..> UserRole
+RegistrationRequest   ..> RegistrationRequestStatus
+
+' ─────────────────────────────────────
+'  BUSINESS RULES
+' ─────────────────────────────────────
+
+note bottom of Mandate
+  BR01: A PoliticalAgent may hold multiple
+  Mandates simultaneously if legally
+  compatible. endDate may be null
+  if still active.
+end note
+
+note left of BPartItem
+  BR02: Must be associated only with
+  an Institution of type COMPANY.
+  BR11: percentageStake is only
+  applicable when participationType
+  is QUOTA.
+end note
+
+note bottom of RegistrationRequest
+  BR03: When APPROVED, the system creates
+  a User of the corresponding subclass
+  using the request data.
+  processedAt is null while PENDING.
+  BR12: rejectionReason is mandatory
+  when status is REJECTED.
+end note
+
+note bottom of AssetDeclaration
+  BR04: Only EXCEPTIONAL declarations
+  may use the corrects association.
+  BR07: The first AssetDeclaration of a
+  PoliticalAgent must be of type INITIAL,
+  submitted upon the start of a Mandate.
+  BR10: All sections may be left blank
+  if the Political Agent has no information
+  to declare for that section.
+  BR18: When creating a new declaration,
+  Items from the previous declaration
+  are pre-imported. The agent may add
+  an endDate to existing items or add new ones.
+  BR19: referenceYear indicates the fiscal
+  year to which the declaration pertains.
+end note
+
+note bottom of PPositionItem
+  BR05: endDate may be null
+  if the position is still active.
+end note
+
+note bottom of IncomeItem
+  BR09: endDate may be null
+  if the income is still active.
+  BR17: Institution is optional —
+  not all income types are granted
+  by an institution
+  (e.g. dividends, rental income).
+end note
+
+note bottom of Complaint
+  BR06: complaintDate must fall within
+  the startDate and endDate of at least
+  one of the associated Mandates.
+  BR13: attachment is optional.
+  BR14: referenceNote is optional.
+end note
+
+note bottom of EthicsCommitteeMember
+  BR08: Only one EthicsCommitteeMember
+  is responsible for validating a given
+  AssetDeclaration at any one time.
+end note
+
+note right of User
+  BR15: password must contain 7 or more
+  alphanumeric characters (no special
+  characters), including at least
+  3 capital letters and 2 digits.
+end note
+
+note bottom of DeclarationStatus
+  BR16: A REJECTED declaration cannot
+  be reopened. The Political Agent must
+  submit a new EXCEPTIONAL declaration.
+end note
+
+note bottom of AssetItem
+  BR20: Citizens and Journalists see only
+  Municipality and Parish of a RealEstate item.
+  EthicsCommitteeMember sees full address details.
+end note
+
+note bottom of DeclarationComment
+  BR21: A comment must refer to either
+  a Section or a specific Item,
+  but not both simultaneously.
+end note
+
+note bottom of Parish
+  BR22: A Parish belongs to exactly
+  one Municipality.
+end note
+
+@enduml

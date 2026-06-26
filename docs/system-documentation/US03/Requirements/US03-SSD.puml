@@ -1,0 +1,31 @@
+@startuml US03-SSD
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Political Agent" as Agent
+participant ":System" as System
+
+activate Agent
+
+    Agent -> System : asks to list institutions
+    activate System
+
+        alt institutions exist
+
+            System --> Agent : displays institutions grouped by type,\nsorted alphabetically by name within each group
+
+        else no institutions registered
+
+            System --> Agent : informs that no institutions are registered
+
+        end
+
+    deactivate System
+
+deactivate Agent
+
+@enduml

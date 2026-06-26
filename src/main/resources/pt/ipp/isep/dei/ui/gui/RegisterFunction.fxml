@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.ui.gui.RegisterFunctionFXController"
+      spacing="24" styleClass="content-area">
+
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Register Function" styleClass="page-title"/>
+            <Label text="US05 — Register a new function/role in the system" styleClass="page-subtitle"/>
+        </VBox>
+    </HBox>
+
+    <HBox spacing="16" VBox.vgrow="ALWAYS" alignment="TOP_LEFT">
+
+        <!-- Input form -->
+        <VBox styleClass="section-card" spacing="16" prefWidth="380">
+            <Label text="New Function" styleClass="section-title"/>
+            <VBox spacing="7">
+                <Label text="FUNCTION NAME *" styleClass="form-label"/>
+                <TextField fx:id="tfName" promptText="e.g. President, Director, Treasurer"/>
+            </VBox>
+            <HBox spacing="12">
+                <Button text="Register Function" styleClass="btn-primary" onAction="#handleRegister"/>
+                <Button text="Clear" styleClass="btn-secondary" onAction="#handleClear"/>
+            </HBox>
+        </VBox>
+
+        <!-- Current functions list -->
+        <VBox styleClass="section-card" spacing="16" HBox.hgrow="ALWAYS">
+            <Label text="Registered Functions" styleClass="section-title"/>
+            <ListView fx:id="lvFunctions" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="No functions registered yet" style="-fx-text-fill: #94a3b8;"/></placeholder>
+            </ListView>
+        </VBox>
+
+    </HBox>
+
+</VBox>

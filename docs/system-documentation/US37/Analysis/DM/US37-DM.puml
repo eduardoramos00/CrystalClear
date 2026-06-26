@@ -1,0 +1,63 @@
+@startuml
+skinparam style strictuml
+hide methods
+
+title US37 - Domain Model Excerpt (Family Network Export)
+
+class PoliticalAgent {
+  - name
+  - email
+  - nationalIdNumber
+}
+
+class DeclarationOfInterests {
+  - declarationType
+  - submissionDate
+  - status
+}
+
+class HouseholdSection {
+}
+
+class FamilyMember {
+  - name
+  - birthDate
+  - familyRelationshipType
+}
+
+enum FamilyRelationshipType {
+  SPOUSE
+  CHILD
+  PARENT
+  SIBLING
+  GRANDCHILD
+  GRANDPARENT
+  OTHER
+}
+
+enum DeclarationStatus {
+  SUBMITTED
+  VALIDATED
+  REJECTED
+}
+
+PoliticalAgent "1" --> "0..*" DeclarationOfInterests : submits >
+DeclarationOfInterests "1" *--> "1" HouseholdSection : contains >
+HouseholdSection "1" *--> "0..*" FamilyMember : lists >
+FamilyMember ..> FamilyRelationshipType
+DeclarationOfInterests ..> DeclarationStatus
+
+note bottom of FamilyMember
+  **BR28 — Inference rules (US37):**
+  Symmetric: SPOUSE(A,B) => SPOUSE(B,A)
+  Inverse:   CHILD(A,B)  => PARENT(B,A)
+             GRANDCHILD(A,B) => GRANDPARENT(B,A)
+  Transitive: CHILD(A,B) + CHILD(B,C) => GRANDPARENT(A,C)
+end note
+
+note bottom of DeclarationOfInterests
+  Only VALIDATED declarations
+  are used as export source.
+end note
+
+@enduml

@@ -1,0 +1,68 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam class {
+  BackgroundColor White
+  BorderColor #2C3E50
+  ArrowColor #2C3E50
+}
+skinparam enum {
+  BackgroundColor #F0F4F8
+  BorderColor #7F8C8D
+}
+
+hide empty members
+
+enum ComplaintCategory {
+  CONFLICT_OF_INTEREST
+  ILLICIT_ENRICHMENT
+  OMISSION_OF_INFORMATION
+  MISCONDUCT
+  OTHER
+}
+
+class Citizen {
+  - nationalIdNumber
+}
+
+class Complaint {
+  - description
+  - complaintDate
+  - submittedAt
+  - category
+  - referenceNote
+  - attachment
+}
+
+class Mandate {
+  - startDate
+  - endDate
+  - politicalRole
+  - description
+}
+
+class PoliticalAgent {
+  - nationalIdNumber
+}
+
+Citizen "1" --> "0..*" Complaint : submits >
+Complaint "0..*" --> "1..*" Mandate : refers to >
+PoliticalAgent "1" *--> "0..*" Mandate : exercises >
+
+Complaint ..> ComplaintCategory
+
+note bottom of Complaint
+  BR06: complaintDate must fall within
+  the startDate and endDate of at least
+  one of the associated Mandates.
+  BR13: attachment is optional.
+  BR14: referenceNote is optional.
+end note
+
+note bottom of Mandate
+  **US12 Integration:** The system must link
+  the Complaint to a Mandate based on the
+  open-text input provided by the Citizen.
+end note
+
+@enduml

@@ -1,0 +1,60 @@
+@startuml
+skinparam style strictuml
+hide methods
+
+title US27 - Domain Model Excerpt (Complaint Assessment)
+
+class EthicsCommitteeMember {
+  - name
+  - email
+}
+
+class Complaint {
+  - description
+  - complaintDate
+  - submittedAt
+  - category
+  - status
+  - assessmentResult
+  - assessmentReason
+  - assessedAt
+}
+
+class Citizen {
+  - name
+  - email
+}
+
+class Mandate {
+  - startDate
+  - endDate
+  - politicalRole
+}
+
+enum ComplaintStatus {
+  OPEN
+  UNDER_REVIEW
+  CLOSED
+}
+
+enum ComplaintAssessmentResult {
+  VALID
+  INVALID
+}
+
+EthicsCommitteeMember "0..1" <-- "0..*" Complaint : assessed by >
+Citizen "1" <-- "0..*" Complaint : submitted by >
+Complaint "0..*" --> "1..*" Mandate : refers to >
+Complaint ..> ComplaintStatus
+Complaint ..> ComplaintAssessmentResult
+
+note bottom of Complaint
+  **BR25:** Assessment can only be performed
+  when status is OPEN or UNDER_REVIEW.
+  **BR26:** assessmentReason is mandatory
+  when assessmentResult is INVALID.
+  **BR27:** Status transitions to CLOSED
+  after a successful assessment.
+end note
+
+@enduml

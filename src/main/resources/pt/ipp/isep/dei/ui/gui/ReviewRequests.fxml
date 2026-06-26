@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.ui.gui.ReviewRequestsFXController"
+      spacing="24" styleClass="content-area">
+
+    <!-- Header -->
+    <VBox spacing="5">
+        <Label text="Registration Requests" styleClass="page-title"/>
+        <Label text="Administration — Approve or reject new user registration requests" styleClass="page-subtitle"/>
+    </VBox>
+
+    <Label fx:id="accessDeniedLabel"
+           text="Access restricted. This feature requires the Administrator profile."
+           styleClass="warning-label" managed="false" visible="false" wrapText="true"/>
+
+    <VBox fx:id="mainContent" spacing="24" VBox.vgrow="ALWAYS">
+
+        <VBox styleClass="section-card" spacing="14">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Pending Requests" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblPendingCount" text="0 pending"
+                       style="-fx-font-size: 12px; -fx-text-fill: #D97706; -fx-font-weight: bold;"/>
+                <Button text="Refresh" styleClass="btn-ghost" onAction="#handleRefresh"/>
+            </HBox>
+
+            <TableView fx:id="requestsTable" prefHeight="280">
+                <columns>
+                    <TableColumn fx:id="colName"   text="Name"           prefWidth="200"/>
+                    <TableColumn fx:id="colEmail"  text="Email"          prefWidth="220"/>
+                    <TableColumn fx:id="colRole"   text="Role"           prefWidth="160"/>
+                    <TableColumn fx:id="colDate"   text="Request Date"   prefWidth="140"/>
+                    <TableColumn fx:id="colStatus" text="Status"         prefWidth="120"/>
+                </columns>
+                <placeholder><Label text="No pending registration requests" style="-fx-text-fill: #94a3b8;"/></placeholder>
+            </TableView>
+        </VBox>
+
+        <!-- Action panel -->
+        <VBox fx:id="actionPanel" styleClass="section-card" spacing="16" managed="false" visible="false">
+            <Label text="Selected Request" styleClass="section-title"/>
+
+            <GridPane hgap="24" vgap="10">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="50"/>
+                    <ColumnConstraints percentWidth="50"/>
+                </columnConstraints>
+                <HBox GridPane.columnIndex="0" GridPane.rowIndex="0" spacing="8">
+                    <Label text="Name:"  style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 60;"/>
+                    <Label fx:id="selName"  style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #0f172a;"/>
+                </HBox>
+                <HBox GridPane.columnIndex="1" GridPane.rowIndex="0" spacing="8">
+                    <Label text="Email:" style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 60;"/>
+                    <Label fx:id="selEmail" style="-fx-font-size: 13px; -fx-text-fill: #0f172a;"/>
+                </HBox>
+                <HBox GridPane.columnIndex="0" GridPane.rowIndex="1" spacing="8">
+                    <Label text="Role:"  style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 60;"/>
+                    <Label fx:id="selRole"  style="-fx-font-size: 13px; -fx-text-fill: #0f172a;"/>
+                </HBox>
+            </GridPane>
+
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Button text="Approve Request" styleClass="btn-success" onAction="#handleApprove"/>
+                <Button text="Reject Request"  styleClass="btn-danger"  onAction="#handleRejectToggle"/>
+                <Button text="Cancel"          styleClass="btn-ghost"   onAction="#handleCancel"/>
+            </HBox>
+
+            <!-- Reject form -->
+            <VBox fx:id="rejectForm" spacing="12" managed="false" visible="false"
+                  style="-fx-background-color: #fef2f2; -fx-background-radius: 8; -fx-padding: 16; -fx-border-color: #fca5a5; -fx-border-radius: 8; -fx-border-width: 1;">
+                <Label text="Rejection Reason" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #b91c1c;"/>
+                <VBox spacing="7">
+                    <Label text="REASON (required)" styleClass="form-label"/>
+                    <TextField fx:id="reasonField" promptText="Enter the reason for rejection..." styleClass="text-field"/>
+                </VBox>
+                <HBox spacing="10">
+                    <Button text="Confirm Rejection" styleClass="btn-danger" onAction="#handleConfirmReject"/>
+                    <Button text="Cancel" styleClass="btn-ghost" onAction="#handleCancelReject"/>
+                </HBox>
+            </VBox>
+        </VBox>
+
+
+    </VBox>
+</VBox>

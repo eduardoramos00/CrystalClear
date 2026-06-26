@@ -1,0 +1,136 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title Sequence Diagram (SD) - US27: Assess a Complaint
+
+actor "Ethics Committee Member" as ECM
+participant ":AssessComplaintUI" as UI
+participant ":ComplaintAssessmentController" as CTRL
+participant "service:\nComplaintAssessmentService" as SERV
+participant ":ComplaintRepository" as REPO
+participant "complaint:Complaint" as COMP
+
+activate ECM
+
+ECM -> UI : starts complaint assessment
+activate UI
+
+UI -> CTRL : getNonClosedComplaints()
+activate CTRL
+
+CTRL -> SERV : getNonClosedComplaints()
+activate SERV
+
+SERV -> REPO : findAll()
+activate REPO
+REPO --> SERV : allComplaints
+deactivate REPO
+
+note over SERV
+  Filters out complaints
+  with status CLOSED.
+end note
+
+SERV --> CTRL : nonClosedList
+deactivate SERV
+
+CTRL --> UI : nonClosedList
+deactivate CTRL
+
+UI --> ECM : presents list of non-closed complaints
+deactivate UI
+
+ECM -> UI : selects a complaint
+activate UI
+
+UI -> CTRL : selectComplaint(index)
+activate CTRL
+
+note over CTRL
+  Controller stores the selected
+  Complaint as internal state
+  for the subsequent assessment step.
+end note
+
+CTRL --> UI : selected complaint details
+deactivate CTRL
+
+UI --> ECM : presents complaint details\nand requests assessment result
+deactivate UI
+
+ECM -> UI : provides assessment result
+activate UI
+
+alt result is VALID
+
+    UI -> CTRL : assess(VALID, null)
+    activate CTRL
+
+    CTRL -> SERV : assess(complaint, VALID, null, member)
+    activate SERV
+
+    SERV -> COMP : assess(VALID, null, member)
+    activate COMP
+    note right of COMP
+      BR25: throws IllegalStateException
+      if status is already CLOSED.
+      BR27: status → CLOSED
+      assessmentResult = VALID
+      assessedAt = LocalDate.now()
+      assessedBy = member
+    end note
+    COMP --> SERV : complaint updated
+    deactivate COMP
+
+    SERV --> CTRL : success
+    deactivate SERV
+
+    CTRL --> UI : success
+    deactivate CTRL
+
+    UI --> ECM : confirms complaint assessed as VALID and closed
+
+else result is INVALID
+
+    UI --> ECM : requests assessment reason
+    deactivate UI
+    ECM -> UI : enters reason
+    activate UI
+
+    UI -> CTRL : assess(INVALID, reason)
+    activate CTRL
+
+    CTRL -> SERV : assess(complaint, INVALID, reason, member)
+    activate SERV
+
+    SERV -> COMP : assess(INVALID, reason, member)
+    activate COMP
+    note right of COMP
+      BR25: throws IllegalStateException
+      if status is already CLOSED.
+      BR26: throws IllegalArgumentException
+      if reason is null or blank.
+      BR27: status → CLOSED
+      assessmentResult = INVALID
+      assessmentReason = reason
+      assessedAt = LocalDate.now()
+      assessedBy = member
+    end note
+    COMP --> SERV : complaint updated
+    deactivate COMP
+
+    SERV --> CTRL : success
+    deactivate SERV
+
+    CTRL --> UI : success
+    deactivate CTRL
+
+    UI --> ECM : confirms complaint assessed as INVALID and closed
+
+end
+
+deactivate UI
+deactivate ECM
+
+@enduml

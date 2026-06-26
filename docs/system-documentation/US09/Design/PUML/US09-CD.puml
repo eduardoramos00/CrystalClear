@@ -1,0 +1,240 @@
+@startuml
+title US09 - Design Class Diagram (Consult the Integrated Situation of a Political Agent)
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "UI" {
+  class ConsultIntegratedSituationUI {
+    + run(): void
+  }
+}
+
+package "Controller" {
+  class ConsultIntegratedSituationController {
+    + getIntegratedSituation(nationalIdNumber: String,\n  referenceDate: LocalDate): IntegratedSituationDTO
+  }
+}
+
+package "Service" {
+  class IntegratedSituationService <<Service>> {
+    + generateSnapshot(declarations: List<DeclarationOfInterests>,\n  referenceDate: LocalDate): IntegratedSituationDTO
+    - applyBR04CorrectionLogic(declarations: List<DeclarationOfInterests>): List<DeclarationOfInterests>
+    - filterActiveItems(section: Section, referenceDate: LocalDate): List<Item>
+  }
+}
+
+package "Repository" {
+  class PoliticalAgentRepository <<Repository>> {
+    + findAll(): List<PoliticalAgent>
+    + findByNationalId(nationalIdNumber: String): PoliticalAgent
+  }
+
+  class DeclarationOfInterestsRepository <<Repository>> {
+    + findValidatedByAgent(agent: PoliticalAgent): List<DeclarationOfInterests>
+    + findAll(): List<DeclarationOfInterests>
+  }
+}
+
+package "Domain" {
+
+  class PoliticalAgent {
+    - name: String
+    - nationalIdNumber: String
+    + getDeclarations(): List<DeclarationOfInterests>
+  }
+
+  class DeclarationOfInterests {
+    - declarationType: AssetDeclarationType
+    - submissionDate: LocalDate
+    - referenceYear: int
+    - status: DeclarationStatus
+    + getProfessionalPositionSection(): ProfessionalPositionSection
+    + getIncomeSection(): IncomeSection
+    + getAssetSection(): AssetSection
+    + getBusinessParticipationSection(): BusinessParticipationSection
+    + getHouseholdSection(): HouseholdSection
+    + getDeclarationType(): AssetDeclarationType
+    + getStatus(): DeclarationStatus
+  }
+
+  abstract class Section {}
+
+  class ProfessionalPositionSection {
+    + getItems(): List<ProfessionalPositionItem>
+  }
+  class IncomeSection {
+    + getItems(): List<IncomeItem>
+  }
+  class AssetSection {
+    + getItems(): List<AssetItem>
+  }
+  class BusinessParticipationSection {
+    + getItems(): List<BusinessParticipationItem>
+  }
+  class HouseholdSection {
+    + getItems(): List<FamilyMember>
+  }
+
+  ProfessionalPositionSection -up-|> Section
+  IncomeSection -up-|> Section
+  AssetSection -up-|> Section
+  BusinessParticipationSection -up-|> Section
+  HouseholdSection -up-|> Section
+
+  abstract class Item {}
+
+  class ProfessionalPositionItem {
+    - positionType: PositionType
+    - startDate: LocalDate
+    - endDate: LocalDate
+  }
+
+  class IncomeItem {
+    - amount: double
+    - source: IncomeSource
+    - startDate: LocalDate
+    - endDate: LocalDate
+  }
+
+  abstract class AssetItem {
+    - estimatedValue: double
+    - acquisitionDate: LocalDate
+  }
+
+  class RealEstate {
+    - description: String
+    - assetType: AssetType
+    + getMunicipality(): Municipality
+    + getParish(): Parish
+  }
+
+  class Vehicle {
+    - description: String
+    - vehicleType: VehicleType
+    - licensePlate: String
+  }
+
+  class Stock {
+    - description: String
+    - ticker: String
+    - quantity: int
+  }
+
+  class BusinessParticipationItem {
+    - participationType: ParticipationType
+    - acquisitionCost: double
+    - marketValue: double
+    - percentageStake: Double
+  }
+
+  class FamilyMember {
+    - name: String
+    - birthDate: LocalDate
+    - familyRelationshipType: FamilyRelationshipType
+  }
+
+  ProfessionalPositionItem -up-|> Item
+  IncomeItem -up-|> Item
+  AssetItem -up-|> Item
+  BusinessParticipationItem -up-|> Item
+  FamilyMember -up-|> Item
+
+  RealEstate -up-|> AssetItem
+  Vehicle -up-|> AssetItem
+  Stock -up-|> AssetItem
+
+  class Municipality {
+    - name: String
+  }
+  class Parish {
+    - name: String
+  }
+
+  enum DeclarationStatus {
+    SUBMITTED
+    VALIDATED
+    REJECTED
+  }
+
+  enum AssetDeclarationType {
+    INITIAL
+    REGULAR
+    EXCEPTIONAL
+  }
+
+  enum FamilyRelationshipType {
+    SPOUSE
+    CHILD
+    PARENT
+    SIBLING
+    GRANDCHILD
+    GRANDPARENT
+    OTHER
+  }
+}
+
+package "DTO" {
+  class IntegratedSituationDTO <<DTO>> {
+    - referenceDate: LocalDate
+    - activePositions: List<ProfessionalPositionItem>
+    - activeIncomes: List<IncomeItem>
+    - activeAssets: List<AssetItem>
+    - activeParticipations: List<BusinessParticipationItem>
+    - activeFamilyMembers: List<FamilyMember>
+  }
+}
+
+' ── Layer connections ─────────────────────────────────────────────────
+
+ConsultIntegratedSituationUI ..> ConsultIntegratedSituationController
+
+ConsultIntegratedSituationController ..> PoliticalAgentRepository
+ConsultIntegratedSituationController ..> DeclarationOfInterestsRepository
+ConsultIntegratedSituationController ..> IntegratedSituationService
+ConsultIntegratedSituationController ..> IntegratedSituationDTO
+
+IntegratedSituationService ..> IntegratedSituationDTO
+IntegratedSituationService ..> DeclarationOfInterests
+IntegratedSituationService ..> Section
+IntegratedSituationService ..> Item
+
+' ── Domain associations ───────────────────────────────────────────────
+
+PoliticalAgentRepository ..> PoliticalAgent
+DeclarationOfInterestsRepository ..> DeclarationOfInterests
+
+PoliticalAgent "1" --> "0..*" DeclarationOfInterests : submits >
+
+DeclarationOfInterests "0..1" --> "0..1" DeclarationOfInterests : corrects >
+
+DeclarationOfInterests "1" *--> "1" ProfessionalPositionSection : has >
+DeclarationOfInterests "1" *--> "1" IncomeSection : has >
+DeclarationOfInterests "1" *--> "1" AssetSection : has >
+DeclarationOfInterests "1" *--> "1" BusinessParticipationSection : has >
+DeclarationOfInterests "1" *--> "1" HouseholdSection : has >
+
+ProfessionalPositionSection "1" *--> "0..*" ProfessionalPositionItem : contains >
+IncomeSection "1" *--> "0..*" IncomeItem : contains >
+AssetSection "1" *--> "0..*" AssetItem : contains >
+BusinessParticipationSection "1" *--> "0..*" BusinessParticipationItem : contains >
+HouseholdSection "1" *--> "0..*" FamilyMember : contains >
+
+RealEstate "0..*" --> "1" Municipality : municipality >
+RealEstate "0..*" --> "0..1" Parish : parish >
+
+DeclarationOfInterests ..> DeclarationStatus
+DeclarationOfInterests ..> AssetDeclarationType
+FamilyMember ..> FamilyRelationshipType
+
+note bottom of IntegratedSituationService
+  BR04: EXCEPTIONAL declarations that
+  correct another take precedence —
+  the corrected declaration is excluded.
+  AC2: only VALIDATED declarations
+  are considered.
+  BR05 / BR09: endDate null means
+  the item is still active.
+end note
+
+@enduml

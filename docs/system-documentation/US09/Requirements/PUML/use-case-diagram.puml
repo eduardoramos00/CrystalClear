@@ -1,0 +1,36 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Use Case Diagram (UCD) - US09
+
+left to right direction
+
+actor "Ethics Committee Member" as ECM
+
+rectangle "Transparency Portal System" {
+    usecase "US09 - Consult Integrated Situation" as UC09
+    usecase "Reconcile Corrected Data" as UC_Correction
+    usecase "Display/Export Situation Report" as UC_Export
+}
+
+ECM --> UC09
+
+UC09 <.. UC_Correction : <<extend>>
+UC09 ..> UC_Export : <<include>>
+
+note right of UC_Correction
+  **Extension Point:**
+  If an Exceptional Declaration
+  exists to correct errors (BR04).
+end note
+
+note bottom of UC_Export
+  **Report Data (v10.0):**
+  - Positions, Incomes, Assets, Participations.
+  - Filtered by reference date.
+  - Only VALIDATED status (BR08).
+end note
+
+@enduml

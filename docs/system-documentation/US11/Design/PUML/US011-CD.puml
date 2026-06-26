@@ -1,0 +1,123 @@
+@startuml US011-CD
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam class {
+  BackgroundColor White
+  BorderColor #2C3E50
+  ArrowColor #2C3E50
+}
+
+' ─────────────────────────────────────
+'  PURE FABRICATIONS
+' ─────────────────────────────────────
+
+class ConsultPoliticalAgentAssetsUI {
+  + run() : void
+  + showPoliticalAgents(agents : List<PoliticalAgent>) : void
+  + showAssets(assets : List<AssetDTO>) : void
+  + showNoAssetsMessage() : void
+}
+
+class ConsultPoliticalAgentAssetsController {
+  + getAllPoliticalAgents() : List<PoliticalAgent>
+  + getAssets(agentId : String, consultationDate : Date) : List<AssetDTO>
+  - applyVisibilityFilter(items : List<AssetItem>, role : UserRole) : List<AssetDTO>
+}
+
+class PoliticalAgentRepository {
+  + findAll() : List<PoliticalAgent>
+  + findById(id : String) : PoliticalAgent
+}
+
+class DeclarationRepository {
+  + findMostRecentValidatedByAgentBefore(agentId : String, date : Date) : DeclarationOfInterests
+}
+
+class AssetDTO {
+  - estimatedValue : BigDecimal
+  - assetType : AssetType
+  - acquisitionDate : Date
+  - locationDetail : String
+  + getEstimatedValue() : BigDecimal
+  + getAssetType() : AssetType
+  + getAcquisitionDate() : Date
+  + getLocationDetail() : String
+}
+
+' ─────────────────────────────────────
+'  DOMAIN CLASSES
+' ─────────────────────────────────────
+
+class PoliticalAgent {
+  - nationalIdNumber : String
+  - name : String
+  - email : String
+}
+
+class DeclarationOfInterests {
+  - declarationType : AssetDeclarationType
+  - submissionDate : Date
+  - referenceYear : int
+  - status : DeclarationStatus
+  + getAssetSection() : AssetSection
+}
+
+abstract class Section {
+}
+
+class AssetSection {
+  + getItems() : List<AssetItem>
+}
+
+abstract class AssetItem {
+  - estimatedValue : BigDecimal
+  - acquisitionDate : Date
+  + getEstimatedValue() : BigDecimal
+  + getAcquisitionDate() : Date
+}
+
+class RealEstate {
+  - description : String
+  - assetType : AssetType
+  - location : String
+  + getLocation() : String
+  + getMunicipality() : Municipality
+  + getParish() : Parish
+}
+
+class Municipality {
+  - name : String
+  + getName() : String
+}
+
+class Parish {
+  - name : String
+  + getName() : String
+}
+
+' ─────────────────────────────────────
+'  RELATIONS
+' ─────────────────────────────────────
+
+Section <|-- AssetSection
+AssetItem <|-- RealEstate
+
+DeclarationOfInterests "1" *--> "0..*" Section : has >
+AssetSection "1" *--> "0..*" AssetItem : contains >
+
+RealEstate "0..*" --> "1"    Municipality : municipality >
+RealEstate "0..*" --> "0..1" Parish       : parish >
+Municipality "1"  *--> "1..*" Parish      : contains >
+
+ConsultPoliticalAgentAssetsUI   ..> ConsultPoliticalAgentAssetsController : uses
+ConsultPoliticalAgentAssetsUI   ..> AssetDTO                              : displays
+
+ConsultPoliticalAgentAssetsController ..> PoliticalAgentRepository : uses
+ConsultPoliticalAgentAssetsController ..> DeclarationRepository    : uses
+ConsultPoliticalAgentAssetsController ..> AssetDTO                 : creates
+
+PoliticalAgentRepository ..> PoliticalAgent          : knows
+DeclarationRepository    ..> DeclarationOfInterests  : knows
+
+@enduml

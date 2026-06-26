@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Use Case Diagram - US12 (Functional Decomposition)
+
+left to right direction
+
+actor "Citizen" as C
+
+rectangle "Transparency Portal System" {
+    usecase "US12 - Make a complaint about a political agent" as UC12
+    usecase "Enter Complaint Details" as EnterDetails
+    usecase "Validate Active Mandate" as ValidateMandate
+    usecase "Add Reference Note or Attachment" as AddAttachment
+}
+
+C --> UC12
+
+UC12 ..> EnterDetails : <<include>>
+UC12 ..> ValidateMandate : <<include>>
+UC12 <.. AddAttachment : <<extend>>
+
+note right of EnterDetails
+  **Details include:**
+  - Involved politicians (open-text)
+  - Complaint date
+  - Complaint category
+  - Description
+end note
+
+note right of ValidateMandate
+  **Business Rule:**
+  The system must verify that at least
+  one of the names entered in the open-text
+  field matches a political agent currently
+  holding an active office (Mandate).
+end note
+
+note bottom of AddAttachment
+  **Optional Extension:**
+  Citizens can choose to include
+  supporting documents or reference
+  notes, but they are not required.
+end note
+
+@enduml

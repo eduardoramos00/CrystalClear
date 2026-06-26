@@ -1,0 +1,56 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Use Case Diagram - Sprint 1
+
+left to right direction
+
+actor "Future User" as FutureUser
+actor "Administrator" as Admin
+actor "Political Agent" as PA
+actor "Ethics Committee Member" as ECM
+actor "Journalist" as J
+actor "Citizen" as C
+
+rectangle "Transparency Portal System" {
+
+  usecase "Request Registration" as UC01
+  usecase "Accept/Reject\nRegistration Requests" as UC02
+
+  usecase "List Institutions" as UC03
+  usecase "Register Institution" as UC04
+  usecase "Register Functions" as UC05
+
+  usecase "Submit Declaration\nof Interests" as UC06
+  usecase "Consult Submitted\nDeclaration of Interests" as UC07
+  usecase "Validate Submitted\nDeclaration of Interests" as UC08
+
+  usecase "Consult Integrated Situation\nof a Political Agent" as UC09
+  usecase "Analyse Income Evolution\nof a Political Agent" as UC10
+  usecase "Consult Assets of a\nPolitical Agent on a Specific Date" as UC11
+
+  usecase "Make Complaint about\nPolitical Agent" as UC12
+}
+
+FutureUser --> UC01
+
+Admin --> UC02
+Admin --> UC04
+Admin --> UC05
+
+PA --> UC03
+PA --> UC06
+PA --> UC07
+
+ECM --> UC08
+ECM --> UC09
+
+J --> UC10
+J --> UC11
+
+C --> UC11
+C --> UC12
+
+@enduml

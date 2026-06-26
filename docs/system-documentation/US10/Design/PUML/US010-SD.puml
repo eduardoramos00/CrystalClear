@@ -1,0 +1,77 @@
+@startuml US010-SD
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Journalist" as Journalist
+participant "ui:AnalyseIncome\nEvolutionUI" as UI
+participant "ctrl:AnalyseIncome\nEvolutionController" as CTRL
+participant "repo:PoliticalAgent\nRepository" as PARepo
+participant "declRepo:Declaration\nRepository" as DeclRepo
+participant "decl:DeclarationOf\nInterests" as Decl
+participant "is:IncomeSection" as IS
+
+activate Journalist
+Journalist -> UI : asks to analyse income\nevolution of a political agent
+activate UI
+
+UI -> CTRL : getAllPoliticalAgents()
+activate CTRL
+
+CTRL -> PARepo : findAll()
+activate PARepo
+PARepo --> CTRL : agents : List<PoliticalAgent>
+deactivate PARepo
+
+CTRL --> UI : agents : List<PoliticalAgent>
+deactivate CTRL
+
+UI --> Journalist : shows list of\nregistered political agents
+
+Journalist -> UI : selects political agent\nand inputs startDate, endDate
+activate UI #DarkGray
+
+UI -> CTRL : analyseIncomeEvolution(\nagentId, startDate, endDate)
+activate CTRL
+
+CTRL -> DeclRepo : findValidatedByAgentInPeriod(\nagentId, startDate, endDate)
+activate DeclRepo
+DeclRepo --> CTRL : declarations : List<DeclarationOfInterests>
+deactivate DeclRepo
+
+alt declarations.size() < 2
+
+    CTRL --> UI : insufficient declarations
+    UI --> Journalist : informs that at least two\nvalidated declarations are required
+
+else declarations.size() >= 2
+
+    loop for each declaration in declarations
+
+        CTRL -> Decl : getTotalIncome()
+        activate Decl
+
+        Decl -> IS : getTotalAmount()
+        activate IS
+        IS --> Decl : totalAmount : BigDecimal
+        deactivate IS
+
+        Decl --> CTRL : totalIncome : BigDecimal
+        deactivate Decl
+
+    end
+
+    note over CTRL : Computes absolute and relative\nvariation between consecutive\ndeclaration totals
+
+    CTRL --> UI : result : IncomeEvolutionResult
+    UI --> Journalist : displays income evolution\nanalysis with variations
+
+end
+
+deactivate CTRL
+deactivate UI
+
+@enduml

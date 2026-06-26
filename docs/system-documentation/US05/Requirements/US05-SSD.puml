@@ -1,0 +1,35 @@
+@startuml US05-SSD
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Administrator" as Admin
+participant ":System" as System
+
+activate Admin
+
+    Admin -> System : asks to register a new function
+    activate System
+
+        System --> Admin : requests function name
+    deactivate System
+
+    Admin -> System : types function name
+    activate System
+
+        System --> Admin : displays entered data and requests confirmation
+    deactivate System
+
+    Admin -> System : confirms data
+    activate System
+
+        System --> Admin : informs that the function\nwas successfully registered
+
+    deactivate System
+
+deactivate Admin
+
+@enduml

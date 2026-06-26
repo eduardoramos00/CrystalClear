@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.ipp.isep.dei.ui.gui.MainLayoutController"
+            prefWidth="1280" prefHeight="760">
+
+    <left>
+        <VBox fx:id="sidebar" styleClass="sidebar" spacing="0">
+
+            <!-- Header / Brand -->
+            <VBox styleClass="sidebar-header" spacing="6">
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <VBox styleClass="sidebar-logo-badge" alignment="CENTER">
+                        <Label text="PT" styleClass="sidebar-logo-text"/>
+                    </VBox>
+                    <VBox spacing="2">
+                        <Label text="Transparency" styleClass="sidebar-title"/>
+                        <Label text="Group G143" styleClass="sidebar-subtitle"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <!-- User info strip -->
+            <VBox fx:id="userInfoBox" style="-fx-padding: 10 18 10 18; -fx-background-color: #1e293b;">
+                <Label fx:id="lblUserName" text="—" style="-fx-text-fill: #e2e8f0; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                <Label fx:id="lblUserRole" text="—" style="-fx-text-fill: #64748b; -fx-font-size: 11px;"/>
+            </VBox>
+
+            <!-- Navigation -->
+            <Label text="NAVIGATION" styleClass="nav-section-label"/>
+            <Button fx:id="btnDashboard"       text="  Dashboard"                  styleClass="nav-btn" onAction="#showDashboard"           maxWidth="Infinity"/>
+
+            <!-- Admin buttons -->
+            <Button fx:id="btnRequests"        text="  Registration Requests"      styleClass="nav-btn" onAction="#showRequests"            maxWidth="Infinity"/>
+            <Button fx:id="btnRegInstitution"  text="  Register Institution"       styleClass="nav-btn" onAction="#showRegisterInstitution"  maxWidth="Infinity"/>
+            <Button fx:id="btnRegFunction"     text="  Register Function"          styleClass="nav-btn" onAction="#showRegisterFunction"     maxWidth="Infinity"/>
+            <Button fx:id="btnExportDatasets"  text="  Export Datasets (CSV)"      styleClass="nav-btn" onAction="#showExportDatasets"       maxWidth="Infinity"/>
+
+            <!-- Ethics Committee buttons -->
+            <Button fx:id="btnValidate"        text="  Validate Declarations"      styleClass="nav-btn" onAction="#showValidate"            maxWidth="Infinity"/>
+            <Button fx:id="btnAllDeclarations" text="  All Declarations"           styleClass="nav-btn" onAction="#showDeclarations"        maxWidth="Infinity"/>
+            <Button fx:id="btnIntegratedSit"   text="  Integrated Situation"       styleClass="nav-btn" onAction="#showIntegratedSituation"  maxWidth="Infinity"/>
+            <Button fx:id="btnViewComplaints"  text="  Citizen Complaints"         styleClass="nav-btn" onAction="#showViewComplaints"       maxWidth="Infinity"/>
+
+            <!-- Political Agent buttons -->
+            <Button fx:id="btnListInstitutions"   text="  List Institutions"       styleClass="nav-btn" onAction="#showListInstitutions"    maxWidth="Infinity"/>
+            <Button fx:id="btnSubmitDecl"         text="  Submit Declaration"      styleClass="nav-btn" onAction="#showSubmitDeclaration"   maxWidth="Infinity"/>
+            <Button fx:id="btnMyDeclarations"     text="  My Declarations"         styleClass="nav-btn" onAction="#showMyDeclarations"      maxWidth="Infinity"/>
+            <Button fx:id="btnAgentNotifications" text="  Notifications"           styleClass="nav-btn" onAction="#showNotifications"        maxWidth="Infinity"/>
+
+            <!-- Journalist buttons -->
+            <Button fx:id="btnAnalyseIncome"   text="  Income Evolution"           styleClass="nav-btn" onAction="#showAnalyseIncome"       maxWidth="Infinity"/>
+            <Button fx:id="btnConsultProps"    text="  Real Estate Properties"     styleClass="nav-btn" onAction="#showConsultProperties"   maxWidth="Infinity"/>
+
+            <!-- Citizen buttons -->
+            <Button fx:id="btnSubmitComplaint"  text="  Submit Complaint"          styleClass="nav-btn" onAction="#showSubmitComplaint"      maxWidth="Infinity"/>
+            <Button fx:id="btnCitizenProps"     text="  Real Estate Properties"    styleClass="nav-btn" onAction="#showCitizenProperties"    maxWidth="Infinity"/>
+            <Button fx:id="btnNotifications"    text="  Notifications"             styleClass="nav-btn" onAction="#showNotifications"         maxWidth="Infinity"/>
+
+            <Pane VBox.vgrow="ALWAYS"/>
+
+            <Separator/>
+            <Button text="  Logout" styleClass="nav-logout" onAction="#handleLogout" maxWidth="Infinity"/>
+
+        </VBox>
+    </left>
+
+    <!-- Dynamic content area -->
+    <center>
+        <BorderPane fx:id="contentPane"/>
+    </center>
+
+</BorderPane>

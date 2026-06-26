@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<SplitPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="pt.ipp.isep.dei.ui.gui.DeclarationsFXController"
+           orientation="HORIZONTAL"
+           dividerPositions="0.52"
+           style="-fx-background-color: #f8fafc; -fx-padding: 36;">
+
+    <!-- Left: table -->
+    <VBox spacing="18" minWidth="360">
+        <VBox spacing="5">
+            <Label text="All Declarations" styleClass="page-title"/>
+            <Label text="Ethics Committee — Browse all declarations across agents and statuses" styleClass="page-subtitle"/>
+        </VBox>
+
+        <VBox styleClass="section-card" spacing="14" VBox.vgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Declaration Registry" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblTotal" text="0 declarations"
+                       style="-fx-font-size: 12px; -fx-text-fill: #64748b;"/>
+                <Button text="Refresh" styleClass="btn-ghost" onAction="#handleRefresh"/>
+            </HBox>
+
+            <!-- Status filter -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Filter by status:" style="-fx-font-size:12px; -fx-text-fill:#64748b; -fx-min-width:100;"/>
+                <ComboBox fx:id="cbStatusFilter" onAction="#handleFilter" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+
+            <TableView fx:id="tblDeclarations" VBox.vgrow="ALWAYS" prefHeight="440">
+                <columns>
+                    <TableColumn fx:id="colAgent"  text="Agent"      prefWidth="160"/>
+                    <TableColumn fx:id="colType"   text="Type"       prefWidth="90"/>
+                    <TableColumn fx:id="colYear"   text="Year"       prefWidth="55"/>
+                    <TableColumn fx:id="colStatus" text="Status"     prefWidth="100"/>
+                    <TableColumn fx:id="colDate"   text="Submitted"  prefWidth="100"/>
+                </columns>
+                <placeholder><Label text="No declarations found" style="-fx-text-fill: #94a3b8;"/></placeholder>
+            </TableView>
+        </VBox>
+    </VBox>
+
+    <!-- Right: detail -->
+    <VBox spacing="14" minWidth="320">
+        <VBox fx:id="emptyState" spacing="10" alignment="CENTER" VBox.vgrow="ALWAYS">
+            <Label text="Select a declaration" style="-fx-font-size:15px; -fx-text-fill:#94a3b8;"/>
+            <Label text="Click a row to see the full content of the declaration."
+                   style="-fx-font-size:12px; -fx-text-fill:#cbd5e1;" wrapText="true"/>
+        </VBox>
+
+        <ScrollPane fx:id="detailPane" fitToWidth="true" styleClass="scroll-pane"
+                    managed="false" visible="false" VBox.vgrow="ALWAYS">
+            <VBox spacing="14">
+                <VBox styleClass="section-card" spacing="12">
+                    <Label text="Declaration Details" styleClass="section-title"/>
+                    <GridPane hgap="16" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="100" maxWidth="100"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Agent:"     style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label fx:id="detAgent"  style="-fx-font-weight:bold;-fx-text-fill:#0f172a;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label text="Type:"      style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <Label fx:id="detType"   style="-fx-text-fill:#0f172a;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="Year:"      style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <Label fx:id="detYear"   style="-fx-text-fill:#0f172a;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        <Label text="Status:"    style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                        <Label fx:id="detStatus" style="-fx-font-weight:bold;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                        <Label text="Submitted:" style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                        <Label fx:id="detDate"   style="-fx-text-fill:#0f172a;" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                        <Label text="Validator:" style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                        <Label fx:id="detValidator" style="-fx-text-fill:#0f172a;" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                    </GridPane>
+                </VBox>
+
+                <VBox styleClass="section-card" spacing="10">
+                    <Label text="Content" styleClass="section-title"/>
+                    <Label fx:id="detPositions" wrapText="true" style="-fx-font-size:13px; -fx-text-fill:#334155;"/>
+                    <Label fx:id="detIncomes"   wrapText="true" style="-fx-font-size:13px; -fx-text-fill:#334155;"/>
+                    <Label fx:id="detAssets"    wrapText="true" style="-fx-font-size:13px; -fx-text-fill:#334155;"/>
+                    <Label fx:id="detParts"     wrapText="true" style="-fx-font-size:13px; -fx-text-fill:#334155;"/>
+                    <Label fx:id="detFamily"    wrapText="true" style="-fx-font-size:13px; -fx-text-fill:#334155;"/>
+                </VBox>
+
+                <VBox fx:id="commentsSection" styleClass="section-card" spacing="10"
+                      managed="false" visible="false">
+                    <Label text="Validation Comments" styleClass="section-title"/>
+                    <ListView fx:id="lvComments" prefHeight="140"
+                              style="-fx-background-color:white; -fx-border-color:#e2e8f0; -fx-border-radius:6; -fx-border-width:1;">
+                        <placeholder><Label text="No comments" style="-fx-text-fill:#94a3b8;"/></placeholder>
+                    </ListView>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </VBox>
+</SplitPane>

@@ -1,0 +1,93 @@
+@startuml US011-DM
+
+title US011 - Relevant Domain Model Excerpt
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam class {
+  BackgroundColor White
+  BorderColor #2C3E50
+  ArrowColor #2C3E50
+}
+skinparam enum {
+  BackgroundColor #F0F4F8
+  BorderColor #7F8C8D
+}
+
+skinparam nodesep 80
+skinparam ranksep 80
+skinparam padding 5
+
+
+abstract class User {
+  - name
+  - email
+  - password
+}
+
+class Citizen {
+  - nationalIdNumber
+}
+
+class Journalist {
+  - pressCardNumber
+}
+
+class PoliticalAgent {
+  - nationalIdNumber
+}
+
+class AssetDeclaration {
+  - declarationType
+  - submissionDate
+  - status
+}
+
+class Asset {
+  - estimatedValue
+  - assetType
+  - location
+  - acquisitionDate
+}
+
+enum AssetType {
+  URBAN
+  RURAL
+}
+
+enum DeclarationStatus {
+  SUBMITTED
+  VALIDATED
+  NEEDS_CORRECTION
+  REJECTED
+}
+
+User <|-- Citizen
+User <|-- Journalist
+User <|-- PoliticalAgent
+
+PoliticalAgent    "1"    -->  "0..*" AssetDeclaration : submits >
+AssetDeclaration  "1"   *-->  "0..*" Asset            : declares >
+
+AssetDeclaration ..> DeclarationStatus
+Asset            ..> AssetType
+
+note bottom of AssetDeclaration
+  Only VALIDATED declarations
+  are visible to Citizens and Journalists.
+  SUBMITTED, NEEDS_CORRECTION and REJECTED
+  declarations are not publicly accessible.
+  (AC6)
+end note
+
+note bottom of Asset
+  Location detail varies by role:
+  Citizen: parish level only.
+  Journalist: full location detail.
+  (AC2)
+  acquisitionDate is required to assess
+  changes in asset value over time.
+  (Client Q6)
+end note
+
+@enduml

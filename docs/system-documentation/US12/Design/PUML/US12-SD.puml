@@ -1,0 +1,86 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title Sequence Diagram (SD) - US12 (Submit Complaint)
+
+actor "Citizen" as CIT
+participant ":SubmitComplaintUI" as UI
+participant ":SubmitComplaintController" as CTRL
+participant ":UserRepository" as USER_REPO
+participant "service:ComplaintSubmissionService" as SERV
+participant ":ComplaintRepository" as COMP_REPO
+participant "dto:ComplaintDTO" as DTO
+participant "complaint:Complaint" as COMP
+
+activate CIT
+
+CIT -> UI : requests to submit a complaint
+activate UI
+
+UI -> CTRL : getPoliticalAgents()
+activate CTRL
+CTRL -> USER_REPO : findAll() / filter PoliticalAgent
+activate USER_REPO
+USER_REPO --> CTRL : agentList
+deactivate USER_REPO
+CTRL --> UI : agentList
+deactivate CTRL
+
+UI --> CIT : displays political agents
+CIT -> UI : selects a political agent
+
+UI -> CTRL : getMandatesForAgent(agent)
+activate CTRL
+CTRL --> UI : mandateList
+deactivate CTRL
+
+UI --> CIT : displays mandates
+CIT -> UI : selects mandate, enters complaintDate, category, description,\n(optional) referenceNote, (optional) attachmentPath
+
+UI -> DTO : new ComplaintDTO(description, complaintDate, category, mandates, referenceNote, attachmentPath)
+activate DTO
+DTO --> UI : dto
+deactivate DTO
+
+UI -> CTRL : submitComplaint(dto)
+activate CTRL
+
+CTRL -> SERV : submit(dto, currentCitizen)
+activate SERV
+
+SERV -> SERV : ensureAtLeastOneCurrentlyActiveMandate(dto.mandates)  [AC1]
+
+alt no referenced mandate is active today
+    SERV --> CTRL : throws IllegalStateException (AC1)
+    CTRL --> UI : propagates error
+    UI --> CIT : informs that the targeted agent does not currently hold office
+else AC1 passes
+    SERV -> COMP : new Complaint(description, complaintDate, category, citizen, mandates, referenceNote, attachment)
+    activate COMP
+    note right of COMP
+      Constructor enforces
+      AC2 / BR06 (date within mandate)
+      and treats BR13 / BR14 fields
+      as optional (null / blank → null).
+    end note
+    COMP --> SERV : complaint
+    deactivate COMP
+
+    SERV --> CTRL : complaint
+    deactivate SERV
+
+    CTRL -> COMP_REPO : save(complaint)
+    activate COMP_REPO
+    COMP_REPO --> CTRL : complaint
+    deactivate COMP_REPO
+
+    CTRL --> UI : complaint
+    deactivate CTRL
+    UI --> CIT : confirms the complaint was submitted successfully
+end
+
+deactivate UI
+deactivate CIT
+
+@enduml

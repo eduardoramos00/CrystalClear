@@ -1,0 +1,86 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam class {
+  BackgroundColor White
+  BorderColor #2C3E50
+  ArrowColor #2C3E50
+}
+skinparam enum {
+  BackgroundColor #F0F4F8
+  BorderColor #7F8C8D
+}
+
+hide empty members
+
+enum UserRole {
+  CITIZEN
+  JOURNALIST
+  POLITICAL_AGENT
+  ADMINISTRATOR
+  ETHICS_COMMITTEE_MEMBER
+}
+
+enum RegistrationRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+abstract class RegistrationRequest {
+  - name
+  - email
+  - password
+  - role
+  - status
+  - requestedAt
+  - processedAt
+  - rejectionReason
+}
+
+class CitizenRegistrationRequest {
+  - nationalIdNumber
+}
+
+class JournalistRegistrationRequest {
+  - pressCardNumber
+}
+
+class PoliticalAgentRegistrationRequest {
+  - nationalIdNumber
+  - politicalRole
+}
+
+class AdministratorRegistrationRequest {
+}
+
+class EthicsCommitteeRegistrationRequest {
+}
+
+class Administrator {
+}
+
+class Institution {
+}
+
+RegistrationRequest <|-- CitizenRegistrationRequest
+RegistrationRequest <|-- JournalistRegistrationRequest
+RegistrationRequest <|-- PoliticalAgentRegistrationRequest
+RegistrationRequest <|-- AdministratorRegistrationRequest
+RegistrationRequest <|-- EthicsCommitteeRegistrationRequest
+
+Administrator "0..1" --> "0..*" RegistrationRequest : processes >
+PoliticalAgentRegistrationRequest "0..*" --> "1" Institution : elected at >
+
+RegistrationRequest ..> UserRole
+RegistrationRequest ..> RegistrationRequestStatus
+
+note bottom of RegistrationRequest
+  **US01 Flow:** A Future User submits data
+  to create a subclass of RegistrationRequest.
+  If Political Agent is chosen, an Institution
+  and PoliticalRole must also be selected.
+  The status is set to PENDING.
+end note
+
+@enduml

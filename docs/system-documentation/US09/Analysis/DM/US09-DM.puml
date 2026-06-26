@@ -1,0 +1,68 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide methods
+left to right direction
+
+title US09 - Relevant Domain Model Excerpt
+
+class EthicsCommitteeMember
+
+class PoliticalAgent {
+    - nationalIdNumber
+}
+
+class AssetDeclaration {
+    - declarationType
+    - submissionDate
+    - status
+}
+
+class ProfessionalPosition {
+    - positionType
+    - startDate
+    - endDate
+}
+
+class Income {
+    - amount
+    - description
+    - source
+    - startDate
+    - endDate
+}
+
+class Asset {
+    - estimatedValue
+    - assetType
+    - location
+    - acquisitionDate
+}
+
+class BusinessParticipation {
+    - acquisitionCost
+    - marketValue
+    - participationType
+    - percentageStake
+}
+
+class FamilyMember {
+    - name
+    - birthDate
+    - familyRelationshipType
+}
+
+' Relations strictly from DM v10.0
+EthicsCommitteeMember "0..1" --> "0..*" AssetDeclaration : validates >
+PoliticalAgent "1" --> "0..*" AssetDeclaration : submits >
+
+' Essential for US09 (Correction logic - BR04)
+AssetDeclaration "0..1" --> "0..1" AssetDeclaration : corrects >
+
+' Compositions strictly from DM v10.0
+AssetDeclaration "1" *--> "0..*" ProfessionalPosition : declares >
+AssetDeclaration "1" *--> "0..*" Income : declares >
+AssetDeclaration "1" *--> "0..*" Asset : declares >
+AssetDeclaration "1" *--> "0..*" BusinessParticipation : declares >
+AssetDeclaration "1" *--> "0..*" FamilyMember : declares >
+
+@enduml

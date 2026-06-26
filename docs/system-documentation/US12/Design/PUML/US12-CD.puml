@@ -1,0 +1,140 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam style strictuml
+
+title US12 - Design Class Diagram (Submit Complaint)
+
+package "UI" {
+  class SubmitComplaintUI {
+    + run(): void
+  }
+}
+
+package "Controller" {
+  class SubmitComplaintController {
+    - currentCitizen: Citizen
+    + getPoliticalAgents(): List<PoliticalAgent>
+    + getMandatesForAgent(agent: PoliticalAgent): List<Mandate>
+    + submitComplaint(dto: ComplaintDTO): Complaint
+  }
+}
+
+package "Service" {
+  class ComplaintSubmissionService <<Service>> {
+    + submit(dto: ComplaintDTO, citizen: Citizen): Complaint
+    - ensureAtLeastOneCurrentlyActiveMandate(mandates: List<Mandate>): void
+  }
+}
+
+package "DTO" {
+  class ComplaintDTO <<DTO>> {
+    - description: String
+    - complaintDate: LocalDate
+    - category: ComplaintCategory
+    - mandates: List<Mandate>
+    - referenceNote: String
+    - attachmentPath: String
+  }
+}
+
+package "Repository" {
+  class ComplaintRepository <<Repository>> {
+    + save(complaint: Complaint): Complaint
+    + findAll(): List<Complaint>
+    + findBySubmittedBy(citizen: Citizen): List<Complaint>
+  }
+
+  class UserRepository <<Repository>> {
+    + findAll(): List<User>
+    + findByEmail(email: String): User
+  }
+}
+
+package "Domain" {
+  class Citizen {
+    - nationalIdNumber: String
+    + getName(): String
+  }
+
+  class PoliticalAgent {
+    - nationalIdNumber: String
+    + getName(): String
+    + getMandates(): List<Mandate>
+  }
+
+  class Mandate {
+    - politicalRole: PoliticalRole
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - description: String
+    + isActiveOn(date: LocalDate): boolean
+  }
+
+  class Complaint {
+    - description: String
+    - complaintDate: LocalDate
+    - submittedAt: LocalDate
+    - category: ComplaintCategory
+    - referenceNote: String
+    - attachment: String
+    - status: ComplaintStatus
+    + Complaint(description, complaintDate, category, submittedBy, mandates)
+    + Complaint(description, complaintDate, category, submittedBy, mandates, referenceNote, attachment)
+  }
+
+  enum ComplaintCategory {
+    CONFLICT_OF_INTEREST
+    ILLICIT_ENRICHMENT
+    OMISSION_OF_INFORMATION
+    MISCONDUCT
+    OTHER
+  }
+
+  enum ComplaintStatus {
+    OPEN
+    UNDER_REVIEW
+    CLOSED
+  }
+}
+
+' ── Layering ──────────────────────────────────────────────────────────
+
+SubmitComplaintUI ..> SubmitComplaintController
+SubmitComplaintUI ..> ComplaintDTO
+
+SubmitComplaintController ..> ComplaintSubmissionService
+SubmitComplaintController ..> ComplaintRepository
+SubmitComplaintController ..> UserRepository
+SubmitComplaintController ..> ComplaintDTO
+
+ComplaintSubmissionService ..> ComplaintDTO
+ComplaintSubmissionService ..> Complaint
+ComplaintSubmissionService ..> Mandate
+
+ComplaintRepository "1" o--> "0..*" Complaint
+
+' ── Domain relationships (aligned with DM v12 and the codebase) ───────
+
+Citizen "1" --> "0..*" Complaint : submits >
+Complaint "0..*" --> "1..*" Mandate : refers to >
+PoliticalAgent "1" *--> "0..*" Mandate : exercises >
+
+Complaint ..> ComplaintCategory
+Complaint ..> ComplaintStatus
+
+note bottom of ComplaintSubmissionService
+  AC1: at least one referenced
+  Mandate must be active TODAY.
+  Enforced here (submission-time rule).
+end note
+
+note bottom of Complaint
+  AC2 / BR06: complaintDate must fall
+  within the active period of at least
+  one referenced Mandate. Enforced in
+  the constructor (domain invariant).
+  BR13 attachment / BR14 referenceNote
+  are optional.
+end note
+
+@enduml

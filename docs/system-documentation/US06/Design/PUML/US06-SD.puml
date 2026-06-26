@@ -1,0 +1,266 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title Sequence Diagram (SD) - US06: Submit a Declaration of Interests
+
+actor "Political Agent" as PA_ACTOR
+participant ":SubmitDeclarationUI" as UI
+participant ":SubmitDeclarationController" as CTRL
+participant ":MandateRepository" as MAND_REPO
+participant ":DeclarationOfInterestsRepository" as DEC_REPO
+participant ":InstitutionRepository" as INST_REPO
+participant ":FunctionRepository" as FUNC_REPO
+participant "service:DeclarationSubmissionService" as SERV
+participant "declaration:DeclarationOfInterests" as DECL
+participant "posSection:ProfessionalPositionSection" as POS_SEC
+participant "incSection:IncomeSection" as INC_SEC
+participant "astSection:AssetSection" as AST_SEC
+participant "bpSection:BusinessParticipationSection" as BP_SEC
+participant "hhSection:HouseholdSection" as HH_SEC
+participant "agent:PoliticalAgent" as PA
+
+activate PA_ACTOR
+
+PA_ACTOR -> UI : starts declaration submission
+activate UI
+
+' ─── Step 1: Select Mandate ───
+UI -> CTRL : getMandates()
+activate CTRL
+CTRL -> MAND_REPO : findByPoliticalAgent(authenticatedAgent)
+activate MAND_REPO
+MAND_REPO --> CTRL : mandateList
+deactivate MAND_REPO
+CTRL --> UI : mandateList
+deactivate CTRL
+
+UI --> PA_ACTOR : displays mandate list
+PA_ACTOR -> UI : selects mandate
+
+' ─── Step 2: Declaration type, reference year, submission date ───
+UI --> PA_ACTOR : requests declarationType, referenceYear, submissionDate
+deactivate UI
+
+PA_ACTOR -> UI : enters declarationType, referenceYear, submissionDate
+activate UI
+
+' ─── Step 3: Import from previous declaration (AC2) ───
+UI -> CTRL : getPreviousDeclarations(selectedMandate)
+activate CTRL
+CTRL -> DEC_REPO : findByMandate(selectedMandate)
+activate DEC_REPO
+DEC_REPO --> CTRL : previousDeclarationList
+deactivate DEC_REPO
+CTRL --> UI : previousDeclarationList
+deactivate CTRL
+
+UI --> PA_ACTOR : asks if user wants to import data\nfrom a previous declaration
+deactivate UI
+
+alt user chooses to import
+    PA_ACTOR -> UI : selects previous declaration to import
+    activate UI
+    UI -> CTRL : importDeclarationData(selectedDeclaration)
+    activate CTRL
+    CTRL -> SERV : importItems(selectedDeclaration)
+    activate SERV
+    SERV --> CTRL : importedItemsDTO
+    deactivate SERV
+    CTRL --> UI : importedItemsDTO
+    deactivate CTRL
+    UI --> PA_ACTOR : displays pre-filled form with imported data\n(agent may add new items or remove existing ones)
+    deactivate UI
+else user starts from scratch
+    note over PA_ACTOR, UI
+      Form starts empty; agent fills in all data manually
+    end note
+end
+
+' ─── Step 4: Professional Positions ───
+loop [while user chooses to add/edit professional positions]
+    PA_ACTOR -> UI : chooses to add professional position
+    activate UI
+
+    UI -> CTRL : getInstitutions()
+    activate CTRL
+    CTRL -> INST_REPO : findAll()
+    activate INST_REPO
+    INST_REPO --> CTRL : institutionList
+    deactivate INST_REPO
+    CTRL --> UI : institutionList
+    deactivate CTRL
+
+    UI -> CTRL : getFunctions()
+    activate CTRL
+    CTRL -> FUNC_REPO : findAll()
+    activate FUNC_REPO
+    FUNC_REPO --> CTRL : functionList
+    deactivate FUNC_REPO
+    CTRL --> UI : functionList
+    deactivate CTRL
+
+    UI --> PA_ACTOR : displays institution list and function list\nand requests positionType, startDate, endDate
+    PA_ACTOR -> UI : selects institution, function(s),\nenters positionType, payment, startDate, endDate
+    deactivate UI
+end
+
+' ─── Step 5: Income ───
+loop [while user chooses to add income entries]
+    PA_ACTOR -> UI : chooses to add income entry
+    activate UI
+
+    opt income associated with institution
+        UI -> CTRL : getInstitutions()
+        activate CTRL
+        CTRL -> INST_REPO : findAll()
+        activate INST_REPO
+        INST_REPO --> CTRL : institutionList
+        deactivate INST_REPO
+        CTRL --> UI : institutionList
+        deactivate CTRL
+
+        UI --> PA_ACTOR : displays institution list
+        PA_ACTOR -> UI : selects institution
+    end
+
+    UI --> PA_ACTOR : requests amount, description,\nsource, startDate, endDate
+    PA_ACTOR -> UI : enters income data
+    deactivate UI
+end
+
+' ─── Step 6: Assets ───
+loop [while user chooses to add assets]
+    PA_ACTOR -> UI : chooses to add asset
+    activate UI
+
+    UI --> PA_ACTOR : requests assetType
+    PA_ACTOR -> UI : selects assetType (REAL_ESTATE / VEHICLE)
+
+    alt assetType == REAL_ESTATE
+        UI --> PA_ACTOR : requests description, assetType (URBAN/RURAL),\nmunicipality, optional parish,\nestimatedValue, acquisitionDate
+        PA_ACTOR -> UI : enters real estate data
+    else assetType == VEHICLE
+        UI --> PA_ACTOR : requests description, vehicleType (CAR/BOAT/AIRCRAFT/OTHER),\nlicensePlate, estimatedValue, acquisitionDate
+        PA_ACTOR -> UI : enters vehicle data
+    end
+
+    deactivate UI
+end
+
+' ─── Step 7: Business Participations ───
+loop [while user chooses to add business participations]
+    PA_ACTOR -> UI : chooses to add business participation
+    activate UI
+
+    UI -> CTRL : getCompanies()
+    activate CTRL
+    CTRL -> INST_REPO : findByType(COMPANY)
+    activate INST_REPO
+    INST_REPO --> CTRL : companyList
+    deactivate INST_REPO
+    CTRL --> UI : companyList
+    deactivate CTRL
+
+    UI --> PA_ACTOR : displays company list\nand requests participationType, acquisitionCost, marketValue
+    PA_ACTOR -> UI : selects company, enters participationType,\noptional percentageStake, acquisitionCost, marketValue
+    deactivate UI
+end
+
+' ─── Step 8: Household (NEW - AC1) ───
+loop [while user chooses to add family members]
+    PA_ACTOR -> UI : chooses to add family member
+    activate UI
+    UI --> PA_ACTOR : requests name, birthDate, familyRelationshipType
+    PA_ACTOR -> UI : enters family member data
+    deactivate UI
+end
+
+' ─── Step 9: Prepare & Preview ───
+PA_ACTOR -> UI : finishes data entry
+activate UI
+UI -> CTRL : prepareDeclarationSummary(selectedMandate, declarationType,\n  referenceYear, submissionDate,\n  positions, incomes, assets, participations, familyMembers)
+activate CTRL
+
+CTRL -> SERV : prepareDeclaration(selectedMandate, declarationType,\n  referenceYear, submissionDate,\n  positions, incomes, assets, participations, familyMembers)
+activate SERV
+
+SERV -> DECL : new DeclarationOfInterests(declarationType,\n  referenceYear, submissionDate)
+activate DECL
+DECL --> SERV : declaration with sections
+deactivate DECL
+
+loop for each professional position
+    SERV -> POS_SEC : addItem(positionItem)
+end
+
+loop for each income
+    SERV -> INC_SEC : addItem(incomeItem)
+end
+
+loop for each asset
+    SERV -> AST_SEC : addItem(assetItem)
+end
+
+loop for each business participation
+    SERV -> BP_SEC : addItem(participationItem)
+end
+
+loop for each family member
+    SERV -> HH_SEC : addItem(familyMember)
+end
+
+note over SERV
+  Validation:
+  1. dates coherent (startDate before endDate)
+  2. BusinessParticipation links to COMPANY (BR02)
+  3. percentageStake only for QUOTA (BR11)
+  4. sections may be blank (BR10)
+  5. declaration type: INITIAL only for first mandate declaration (BR07)
+  6. EXCEPTIONAL must reference amended declaration or reason (AC3)
+  7. build DTO — do not persist yet
+end note
+
+SERV --> CTRL : declarationSummaryDTO (status=DRAFT)
+deactivate SERV
+
+CTRL --> UI : declarationSummaryDTO
+deactivate CTRL
+
+UI --> PA_ACTOR : presents declaration summary
+deactivate UI
+
+' ─── Step 10: Confirm ───
+PA_ACTOR -> UI : confirms submission
+activate UI
+UI -> CTRL : confirmSubmission()
+activate CTRL
+
+CTRL -> SERV : submitPreparedDeclaration()
+activate SERV
+SERV -> DECL : setStatus(SUBMITTED)
+activate DECL
+DECL --> SERV : declaration (SUBMITTED)
+deactivate DECL
+SERV --> CTRL : submittedDeclaration
+deactivate SERV
+
+CTRL -> PA : submitDeclaration(submittedDeclaration)
+activate PA
+PA --> CTRL : declaration associated
+deactivate PA
+
+CTRL -> DEC_REPO : save(submittedDeclaration)
+activate DEC_REPO
+DEC_REPO --> CTRL : saved
+deactivate DEC_REPO
+
+CTRL --> UI : declarationSummaryDTO (status=SUBMITTED)
+deactivate CTRL
+
+UI --> PA_ACTOR : informs declaration submitted\nwith status SUBMITTED
+deactivate UI
+
+deactivate PA_ACTOR
+
+@enduml

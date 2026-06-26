@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.ui.gui.ConsultPropertiesFXController"
+      spacing="24" styleClass="content-area">
+
+    <VBox spacing="5">
+        <Label text="Real Estate Properties" styleClass="page-title"/>
+        <Label fx:id="lblSubtitle" text="Consult real estate properties declared by a political agent (US11)" styleClass="page-subtitle"/>
+    </VBox>
+
+    <!-- Privacy notice -->
+    <Label fx:id="lblPrivacyNote" styleClass="info-label" wrapText="true"
+           managed="false" visible="false"/>
+
+    <!-- Query form -->
+    <VBox styleClass="section-card" spacing="16">
+        <Label text="Query Parameters" styleClass="section-title"/>
+        <GridPane hgap="20" vgap="14">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="55"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="45"/>
+            </columnConstraints>
+            <VBox spacing="7" GridPane.columnIndex="0">
+                <Label text="POLITICAL AGENT" styleClass="form-label"/>
+                <ComboBox fx:id="cbAgent" promptText="Select agent..." maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="7" GridPane.columnIndex="1">
+                <Label text="REFERENCE DATE" styleClass="form-label"/>
+                <DatePicker fx:id="dpDate" maxWidth="Infinity"/>
+            </VBox>
+        </GridPane>
+
+        <HBox spacing="12">
+            <Button text="  Search Properties" styleClass="btn-primary" onAction="#handleSearch"/>
+            <Button text="Clear" styleClass="btn-ghost" onAction="#handleClear"/>
+        </HBox>
+
+    </VBox>
+
+    <!-- Results -->
+    <VBox fx:id="resultCard" styleClass="section-card" spacing="14"
+          managed="false" visible="false" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label text="Declared Properties" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblResultInfo" style="-fx-font-size:12px; -fx-text-fill:#64748b;"/>
+        </HBox>
+
+        <TableView fx:id="tblProperties" VBox.vgrow="ALWAYS" prefHeight="380">
+            <columns>
+                <TableColumn fx:id="colDesc"  text="Description"  prefWidth="160"/>
+                <TableColumn fx:id="colType"  text="Type"         prefWidth="80"/>
+                <TableColumn fx:id="colParish" text="Parish"      prefWidth="110"/>
+                <TableColumn fx:id="colMunic" text="Municipality" prefWidth="130"/>
+                <TableColumn fx:id="colValue" text="Est. Value (EUR)" prefWidth="120"/>
+                <TableColumn fx:id="colAddr"  text="Address"      prefWidth="160"/>
+            </columns>
+            <placeholder><Label text="No validated real estate properties found for the selected date" style="-fx-text-fill:#94a3b8;"/></placeholder>
+        </TableView>
+    </VBox>
+
+</VBox>

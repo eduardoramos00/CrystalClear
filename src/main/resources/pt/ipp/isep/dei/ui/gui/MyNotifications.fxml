@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.ipp.isep.dei.ui.gui.MyNotificationsFXController"
+            fitToWidth="true" fitToHeight="false"
+            styleClass="scroll-pane"
+            style="-fx-border-width: 0;">
+
+    <VBox spacing="24" styleClass="content-area">
+
+        <!-- Page header -->
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="My Notifications" styleClass="page-title"/>
+                <Label fx:id="lblSubtitle" text="Complaint and declaration updates" styleClass="page-subtitle"/>
+            </VBox>
+            <Button fx:id="btnMarkAll" text="Mark All as Read"
+                    styleClass="btn-secondary" onAction="#handleMarkAllRead"/>
+            <Button fx:id="btnClearAll" text="Clear All"
+                    styleClass="btn-danger" onAction="#handleClearAll"/>
+        </HBox>
+
+        <!-- Notification cards container -->
+        <VBox fx:id="notifContainer" spacing="10"/>
+
+        <!-- Empty state -->
+        <VBox fx:id="emptyState" alignment="CENTER" spacing="16"
+              style="-fx-padding: 60 0 60 0;" managed="false" visible="false">
+            <Label text="No notifications yet"
+                   style="-fx-font-size:18px;-fx-font-weight:700;-fx-text-fill:#334155;"/>
+            <Label text="Notifications about your complaints and declarations will appear here."
+                   style="-fx-font-size:13px;-fx-text-fill:#94a3b8;-fx-wrap-text:true;-fx-text-alignment:center;"/>
+        </VBox>
+
+    </VBox>
+</ScrollPane>

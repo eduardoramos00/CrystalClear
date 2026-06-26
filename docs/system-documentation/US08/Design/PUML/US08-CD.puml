@@ -1,0 +1,221 @@
+@startuml
+title US08 - Design Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "UI" {
+  class ValidateDeclarationUI {
+    + run(): void
+  }
+}
+
+package "Controller" {
+  class ValidateDeclarationController {
+    - selectedDeclaration: DeclarationOfInterests
+    + getSubmittedDeclarations(): List<DeclarationOfInterests>
+    + getDeclarationDetails(index: int): DeclarationOfInterests
+    + validateAsCorrect(): ValidationResultDTO
+    + validateAsIncorrect(comments: List<DeclarationCommentDTO>): ValidationResultDTO
+    - ensureDeclarationSelected(): void
+  }
+}
+
+package "Service" {
+  class DeclarationValidationService <<Service>> {
+    + validateAsCorrect(declaration: DeclarationOfInterests,\n  member: EthicsCommitteeMember): ValidationResultDTO
+    + validateAsIncorrect(declaration: DeclarationOfInterests,\n  comments: List<DeclarationCommentDTO>,\n  member: EthicsCommitteeMember): ValidationResultDTO
+    - ensureSubmittedStatus(declaration: DeclarationOfInterests): void
+    - ensureHasComments(comments: List<DeclarationCommentDTO>): void
+  }
+}
+
+package "Repository" {
+  class DeclarationOfInterestsRepository <<Repository>> {
+    + save(declaration: DeclarationOfInterests): void
+    + findAll(): List<DeclarationOfInterests>
+    + findByStatus(status: DeclarationStatus): List<DeclarationOfInterests>
+    + findByIndex(index: int): DeclarationOfInterests
+  }
+}
+
+package "Domain" {
+  class EthicsCommitteeMember {
+    - name: String
+    - email: String
+  }
+
+  class PoliticalAgent {
+    - nationalIdNumber: String
+  }
+
+  class DeclarationOfInterests {
+    - declarationType: DeclarationType
+    - submissionDate: LocalDate
+    - referenceYear: int
+    - status: DeclarationStatus
+    - comments: List<DeclarationComment>
+    - validatedBy: EthicsCommitteeMember
+    + validateBy(member: EthicsCommitteeMember): void
+    + rejectBy(member: EthicsCommitteeMember): void
+    + addComment(targetSection: Section, targetItem: Item,\n  text: String, author: EthicsCommitteeMember): void
+    + hasComments(): boolean
+    + getComments(): List<DeclarationComment>
+    + getStatus(): DeclarationStatus
+    + getValidatedBy(): EthicsCommitteeMember
+  }
+
+  class DeclarationComment {
+    - text: String
+    - createdAt: LocalDate
+    - author: EthicsCommitteeMember
+    - targetSection: Section
+    - targetItem: Item
+    + getText(): String
+    + getCreatedAt(): LocalDate
+    + getAuthor(): EthicsCommitteeMember
+    + getTargetSection(): Section
+    + getTargetItem(): Item
+  }
+
+  abstract class Section {}
+
+  class ProfessionalPositionSection {}
+  class IncomeSection {}
+  class AssetSection {}
+  class BusinessParticipationSection {}
+
+  ' NEW - US06 update reflected in US08 validation
+  class HouseholdSection {}
+
+  ProfessionalPositionSection -up-|> Section
+  IncomeSection -up-|> Section
+  AssetSection -up-|> Section
+  BusinessParticipationSection -up-|> Section
+  HouseholdSection -up-|> Section
+
+  abstract class Item {}
+
+  abstract class AssetItem {
+    - estimatedValue: double
+    - acquisitionDate: LocalDate
+  }
+
+  class RealEstate {
+    - description: String
+    - assetType: AssetType
+  }
+
+  class Vehicle {
+    - description: String
+    - vehicleType: VehicleType
+    - licensePlate: String
+  }
+
+  class Stock {
+    - description: String
+    - ticker: String
+    - quantity: int
+  }
+
+  AssetItem -up-|> Item
+  RealEstate -up-|> AssetItem
+  Vehicle -up-|> AssetItem
+  Stock -up-|> AssetItem
+
+  class ProfessionalPositionItem {
+    - positionType: PositionType
+    - startDate: LocalDate
+    - endDate: LocalDate
+  }
+
+  class IncomeItem {
+    - amount: double
+    - description: String
+    - source: IncomeSource
+    - startDate: LocalDate
+    - endDate: LocalDate
+  }
+
+  class BusinessParticipationItem {
+    - acquisitionCost: double
+    - marketValue: double
+    - participationType: ParticipationType
+    - percentageStake: Double
+  }
+
+  ' NEW - family member declared in the household section
+  class FamilyMember {
+    - name: String
+    - birthDate: LocalDate
+    - familyRelationshipType: FamilyRelationshipType
+  }
+
+  ProfessionalPositionItem -up-|> Item
+  IncomeItem -up-|> Item
+  BusinessParticipationItem -up-|> Item
+  FamilyMember -up-|> Item
+
+  enum FamilyRelationshipType {
+    SPOUSE
+    CHILD
+    PARENT
+    SIBLING
+    GRANDCHILD
+    GRANDPARENT
+    OTHER
+  }
+}
+
+package "DTO" {
+  class ValidationResultDTO <<DTO>> {
+    - status: DeclarationStatus
+    - message: String
+    - numberOfComments: int
+  }
+
+  class DeclarationCommentDTO <<DTO>> {
+    - targetSection: Section
+    - targetItem: Item
+    - commentText: String
+  }
+}
+
+ValidateDeclarationUI ..> ValidateDeclarationController
+
+ValidateDeclarationController ..> DeclarationOfInterestsRepository
+ValidateDeclarationController ..> DeclarationValidationService
+ValidateDeclarationController ..> DeclarationCommentDTO
+ValidateDeclarationController ..> ValidationResultDTO
+
+DeclarationValidationService ..> DeclarationOfInterests
+DeclarationValidationService ..> ValidationResultDTO
+DeclarationValidationService ..> DeclarationCommentDTO
+DeclarationValidationService ..> EthicsCommitteeMember
+
+DeclarationOfInterestsRepository ..> DeclarationOfInterests
+
+PoliticalAgent "1" --> "0..*" DeclarationOfInterests : submits >
+
+DeclarationOfInterests "0..*" --> "0..1" EthicsCommitteeMember : validated by >
+
+DeclarationOfInterests "1" *--> "0..*" DeclarationComment : has >
+
+' UPDATED - declaration now has 5 sections, including HouseholdSection
+DeclarationOfInterests "1" *--> "5" Section : has >
+
+DeclarationComment "0..*" --> "1" EthicsCommitteeMember : written by >
+DeclarationComment "0..*" --> "0..1" Section : refers to section >
+DeclarationComment "0..*" --> "0..1" Item : refers to item >
+
+ProfessionalPositionSection "1" *--> "0..*" ProfessionalPositionItem : contains >
+IncomeSection "1" *--> "0..*" IncomeItem : contains >
+AssetSection "1" *--> "0..*" AssetItem : contains >
+BusinessParticipationSection "1" *--> "0..*" BusinessParticipationItem : contains >
+
+' NEW - household section contains family members
+HouseholdSection "1" *--> "0..*" FamilyMember : contains >
+
+FamilyMember ..> FamilyRelationshipType
+
+@enduml

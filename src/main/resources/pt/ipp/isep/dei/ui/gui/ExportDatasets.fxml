@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.ipp.isep.dei.ui.gui.ExportDatasetsFXController"
+            fitToWidth="true" styleClass="scroll-pane">
+
+    <VBox spacing="24" styleClass="content-area">
+
+        <VBox spacing="4">
+            <Label text="Export Datasets" styleClass="page-title"/>
+            <Label text="Administrator — download declaration, holdings and family network CSV files"
+                   styleClass="page-subtitle"/>
+        </VBox>
+
+        <!-- Declaration Dataset -->
+        <VBox styleClass="section-card" spacing="14">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="DECLARATION DATASET  ·  Table 2" styleClass="section-title"/>
+                    <Label text="One row per validated declaration — agent, mandate, type, year, status."
+                           style="-fx-font-size:12px; -fx-text-fill:#9CA3AF;"/>
+                </VBox>
+                <Label fx:id="lblDeclCount" style="-fx-font-size:11px; -fx-text-fill:#9CA3AF;"/>
+            </HBox>
+            <HBox spacing="10">
+                <Button fx:id="btnExportDecl" text="Export CSV" styleClass="btn-primary"
+                        onAction="#handleExportDecl"/>
+            </HBox>
+        </VBox>
+
+        <!-- Holdings Dataset -->
+        <VBox styleClass="section-card" spacing="14">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="HOLDINGS DATASET  ·  Table 3" styleClass="section-title"/>
+                    <Label text="One row per business participation item from all validated declarations."
+                           style="-fx-font-size:12px; -fx-text-fill:#9CA3AF;"/>
+                </VBox>
+                <Label fx:id="lblHoldCount" style="-fx-font-size:11px; -fx-text-fill:#9CA3AF;"/>
+            </HBox>
+            <HBox spacing="10">
+                <Button fx:id="btnExportHold" text="Export CSV" styleClass="btn-primary"
+                        onAction="#handleExportHold"/>
+            </HBox>
+        </VBox>
+
+        <!-- Family Network (US37) -->
+        <VBox styleClass="section-card" spacing="16">
+            <VBox spacing="3">
+                <Label text="FAMILY NETWORK  ·  US37" styleClass="section-title"/>
+                <Label text="Exports two CSVs: entities (agents + family members) and relationships. Used for graph analysis."
+                       style="-fx-font-size:12px; -fx-text-fill:#9CA3AF;" wrapText="true"/>
+            </VBox>
+            <GridPane hgap="20" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+                </columnConstraints>
+                <VBox spacing="6" GridPane.columnIndex="0">
+                    <Label text="ENTITIES FILE" styleClass="form-label"/>
+                    <Button fx:id="btnExportEntities" text="Export Entities CSV" styleClass="btn-secondary"
+                            maxWidth="Infinity" onAction="#handleExportEntities"/>
+                </VBox>
+                <VBox spacing="6" GridPane.columnIndex="1">
+                    <Label text="RELATIONSHIPS FILE" styleClass="form-label"/>
+                    <Button fx:id="btnExportRel" text="Export Relationships CSV" styleClass="btn-secondary"
+                            maxWidth="Infinity" onAction="#handleExportRel"/>
+                </VBox>
+            </GridPane>
+            <Button fx:id="btnExportFamily" text="Export Both Files" styleClass="btn-primary"
+                    onAction="#handleExportFamily"/>
+        </VBox>
+
+    </VBox>
+</ScrollPane>

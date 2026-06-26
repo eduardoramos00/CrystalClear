@@ -1,0 +1,47 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title System Sequence Diagram (SSD) - US02
+
+actor "Administrator" as ADM
+participant ":System" as S
+
+activate ADM
+ADM -> S : starts the process to review pending registration requests
+activate S
+S --> ADM : presents a list of all pending registration requests
+deactivate S
+
+ADM -> S : selects a specific request
+activate S
+S --> ADM : requests decision (accept/reject)
+deactivate S
+
+alt decision is reject
+    ADM -> S : selects reject and provides rejection reason
+    activate S
+    note right of S
+      Updates request status to REJECTED.
+      Sends rejection notification email to
+      the registrant (AC1), using the provider
+      defined in the configuration file (AC2).
+    end note
+    S --> ADM : confirms operation success
+    deactivate S
+else decision is accept
+    ADM -> S : selects accept
+    activate S
+    note right of S
+      Updates request status to APPROVED.
+      Creates the corresponding User account (BR03).
+      Sends approval notification email to
+      the registrant (AC1), using the provider
+      defined in the configuration file (AC2).
+    end note
+    S --> ADM : confirms operation success
+    deactivate S
+end
+
+deactivate ADM
+@enduml

@@ -1,0 +1,125 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide methods
+left to right direction
+
+title US06 - Relevant Domain Model Excerpt
+
+class PoliticalAgent {
+    - nationalIdNumber
+}
+
+class Mandate {
+    - startDate
+    - endDate
+    - politicalRole
+}
+
+class DeclarationOfInterests {
+    - declarationType
+    - submissionDate
+    - referenceYear
+    - status
+}
+
+class ProfessionalPositionSection {}
+class IncomeSection {}
+class AssetSection {}
+class BusinessParticipationSection {}
+class HouseholdSection {}
+
+class ProfessionalPositionItem {
+    - positionType
+    - payment
+    - startDate
+    - endDate
+}
+
+class IncomeItem {
+    - amount
+    - description
+    - source
+    - startDate
+    - endDate
+}
+
+abstract class AssetItem {
+    - estimatedValue
+    - acquisitionDate
+}
+
+class RealEstate {
+    - description
+    - assetType
+    - address
+}
+
+class Vehicle {
+    - description
+    - vehicleType
+    - licensePlate
+}
+
+class BusinessParticipationItem {
+    - acquisitionCost
+    - marketValue
+    - participationType
+    - percentageStake
+}
+
+class FamilyMember {
+    - name
+    - birthDate
+    - familyRelationshipType
+}
+
+class Institution {
+    - name
+    - taxRegistrationNumber
+    - institutionType
+}
+
+class Function {
+    - name
+}
+
+class Municipality {
+    - name
+}
+
+class Parish {
+    - name
+}
+
+PoliticalAgent "1" --> "0..*" Mandate : exercises >
+PoliticalAgent "1" --> "0..*" DeclarationOfInterests : submits >
+
+DeclarationOfInterests "0..*" --> "1" Mandate : pertains to >
+DeclarationOfInterests "0..1" --> "0..1" DeclarationOfInterests : corrects >
+
+DeclarationOfInterests "1" *--> "1" ProfessionalPositionSection : has >
+DeclarationOfInterests "1" *--> "1" IncomeSection : has >
+DeclarationOfInterests "1" *--> "1" AssetSection : has >
+DeclarationOfInterests "1" *--> "1" BusinessParticipationSection : has >
+DeclarationOfInterests "1" *--> "1" HouseholdSection : has >
+
+ProfessionalPositionSection "1" *--> "0..*" ProfessionalPositionItem : contains >
+IncomeSection "1" *--> "0..*" IncomeItem : contains >
+AssetSection "1" *--> "0..*" AssetItem : contains >
+BusinessParticipationSection "1" *--> "0..*" BusinessParticipationItem : contains >
+HouseholdSection "1" *--> "0..*" FamilyMember : contains >
+
+RealEstate -up-|> AssetItem
+Vehicle -up-|> AssetItem
+
+ProfessionalPositionItem "0..*" --> "1" Institution : at >
+ProfessionalPositionItem "0..*" --> "1..*" Function : performs >
+
+IncomeItem "0..*" --> "0..1" Institution : granted by >
+
+BusinessParticipationItem "0..*" --> "1" Institution : holds stake in >
+
+RealEstate "0..*" --> "1" Municipality : municipality >
+RealEstate "0..*" --> "0..1" Parish : parish >
+
+@enduml

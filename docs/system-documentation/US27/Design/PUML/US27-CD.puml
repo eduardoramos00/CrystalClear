@@ -1,0 +1,102 @@
+@startuml
+title US27 - Design Class Diagram (Assess a Complaint)
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "UI" {
+  class AssessComplaintUI {
+    + run(): void
+    - printDetails(complaint: Complaint): void
+  }
+}
+
+package "Controller" {
+  class ComplaintAssessmentController {
+    - selectedComplaint: Complaint
+    - currentMember: EthicsCommitteeMember
+    + getNonClosedComplaints(): List<Complaint>
+    + selectComplaint(index: int): Complaint
+    + assess(result: ComplaintAssessmentResult,\n  reason: String): void
+    - ensureSelected(): void
+  }
+}
+
+package "Service" {
+  class ComplaintAssessmentService <<Service>> {
+    + getNonClosedComplaints(): List<Complaint>
+    + assess(complaint: Complaint,\n  result: ComplaintAssessmentResult,\n  reason: String,\n  member: EthicsCommitteeMember): void
+  }
+}
+
+package "Repository" {
+  class ComplaintRepository <<Repository>> {
+    + save(complaint: Complaint): void
+    + findAll(): List<Complaint>
+    + findBySubmittedBy(citizen: Citizen): List<Complaint>
+  }
+}
+
+package "Domain" {
+
+  class EthicsCommitteeMember {
+    - name: String
+    - email: String
+  }
+
+  class Complaint {
+    - description: String
+    - complaintDate: LocalDate
+    - submittedAt: LocalDate
+    - category: ComplaintCategory
+    - status: ComplaintStatus
+    - assessmentResult: ComplaintAssessmentResult
+    - assessmentReason: String
+    - assessedAt: LocalDate
+    - assessedBy: EthicsCommitteeMember
+    + assess(result: ComplaintAssessmentResult,\n  reason: String,\n  member: EthicsCommitteeMember): void
+    + getAssessmentResult(): ComplaintAssessmentResult
+    + getAssessmentReason(): String
+    + getAssessedAt(): LocalDate
+    + getAssessedBy(): EthicsCommitteeMember
+  }
+
+  enum ComplaintStatus {
+    OPEN
+    UNDER_REVIEW
+    CLOSED
+  }
+
+  enum ComplaintAssessmentResult {
+    VALID
+    INVALID
+  }
+}
+
+' ── Layer connections ────────────────────────────────────────────────────
+
+AssessComplaintUI ..> ComplaintAssessmentController
+
+ComplaintAssessmentController ..> ComplaintAssessmentService
+
+ComplaintAssessmentService ..> ComplaintRepository
+ComplaintAssessmentService ..> Complaint
+
+' ── Domain associations ──────────────────────────────────────────────────
+
+Complaint ..> ComplaintStatus
+Complaint ..> ComplaintAssessmentResult
+Complaint "0..*" --> "0..1" EthicsCommitteeMember : assessed by >
+
+ComplaintRepository ..> Complaint
+
+note bottom of Complaint
+  BR25: assess() throws IllegalStateException
+  if status is already CLOSED.
+  BR26: assess() throws IllegalArgumentException
+  if result is INVALID and reason is null/blank.
+  BR27: assess() sets status=CLOSED,
+  assessedAt=today, assessedBy=member.
+end note
+
+@enduml

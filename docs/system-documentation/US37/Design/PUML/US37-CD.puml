@@ -1,0 +1,130 @@
+@startuml
+title US37 - Design Class Diagram (Export Family Network CSV)
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "UI" {
+  class ExportFamilyNetworkUI {
+    + run(): void
+  }
+}
+
+package "Controller" {
+  class ExportFamilyNetworkController {
+    + export(entitiesPath: Path,\n  relationshipsPath: Path): int[]
+  }
+}
+
+package "Service" {
+  class ExportFamilyNetworkService <<Service>> {
+    + {static} ENTITIES_HEADER: String
+    + {static} RELATIONSHIPS_HEADER: String
+    + export(entitiesPath: Path,\n  relationshipsPath: Path,\n  declarations: List<DeclarationOfInterests>): int[]
+    - buildEntitiesCsv(declarations): String
+    - buildDeclaredRelationships(declarations): List<RelationshipRecord>
+  }
+
+  class FamilyRelationshipInferenceService <<Service>> {
+    + infer(declared: List<RelationshipRecord>): List<RelationshipRecord>
+    - applySymmetric(records): void
+    - applyInverse(records): void
+    - applyTransitive(records): void
+    - deduplicate(records): List<RelationshipRecord>
+  }
+
+  class RelationshipRecord {
+    + entity1: String
+    + entity2: String
+    + type: FamilyRelationshipType
+    + equals(o): boolean
+    + hashCode(): int
+  }
+}
+
+package "Repository" {
+  class DeclarationOfInterestsRepository <<Repository>> {
+    + save(d: DeclarationOfInterests): void
+    + findAll(): List<DeclarationOfInterests>
+  }
+}
+
+package "Domain" {
+
+  class DeclarationOfInterests {
+    - declarationType: DeclarationType
+    - submissionDate: LocalDate
+    - status: DeclarationStatus
+    + getHouseholdSection(): HouseholdSection
+    + getSubmittedBy(): PoliticalAgent
+  }
+
+  class HouseholdSection {
+    + getItems(): List<FamilyMember>
+  }
+
+  class FamilyMember {
+    - name: String
+    - birthDate: LocalDate
+    - familyRelationshipType: FamilyRelationshipType
+    + getName(): String
+    + getBirthDate(): LocalDate
+    + getFamilyRelationshipType(): FamilyRelationshipType
+  }
+
+  class PoliticalAgent {
+    - name: String
+    - nationalIdNumber: String
+  }
+
+  enum FamilyRelationshipType {
+    SPOUSE
+    CHILD
+    PARENT
+    SIBLING
+    GRANDCHILD
+    GRANDPARENT
+    OTHER
+  }
+
+  enum DeclarationStatus {
+    SUBMITTED
+    VALIDATED
+    REJECTED
+  }
+
+  HouseholdSection "1" *--> "0..*" FamilyMember
+  DeclarationOfInterests --> HouseholdSection
+  DeclarationOfInterests --> PoliticalAgent
+  FamilyMember ..> FamilyRelationshipType
+  DeclarationOfInterests ..> DeclarationStatus
+}
+
+' ── Layer connections ─────────────────────────────────────────────────
+
+ExportFamilyNetworkUI ..> ExportFamilyNetworkController
+ExportFamilyNetworkController ..> ExportFamilyNetworkService
+ExportFamilyNetworkController ..> DeclarationOfInterestsRepository
+
+ExportFamilyNetworkService ..> FamilyRelationshipInferenceService
+ExportFamilyNetworkService ..> RelationshipRecord
+ExportFamilyNetworkService ..> DeclarationOfInterests
+
+FamilyRelationshipInferenceService ..> RelationshipRecord
+
+DeclarationOfInterestsRepository ..> DeclarationOfInterests
+
+note bottom of FamilyRelationshipInferenceService
+  BR28 / AC1: applies symmetric, inverse,
+  and transitive inference rules on the
+  declared RelationshipRecord list.
+  Returns declared + inferred, deduplicated.
+end note
+
+note bottom of ExportFamilyNetworkService
+  ENTITIES_HEADER: id,type,startDate,endDate,name,birthDate,nationality
+  RELATIONSHIPS_HEADER: id,type,startDate,endDate,entity1,entity2,weight
+  Only VALIDATED declarations are processed.
+end note
+
+@enduml

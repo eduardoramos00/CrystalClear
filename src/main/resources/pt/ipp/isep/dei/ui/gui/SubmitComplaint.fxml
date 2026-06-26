@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.ipp.isep.dei.ui.gui.SubmitComplaintFXController"
+            fitToWidth="true" styleClass="scroll-pane">
+
+    <VBox spacing="24" styleClass="content-area">
+
+        <VBox spacing="5">
+            <Label text="Submit Complaint" styleClass="page-title"/>
+            <Label text="Citizen — US12: Report a political agent's conduct during a specific mandate" styleClass="page-subtitle"/>
+        </VBox>
+
+        <!-- Step 1 -->
+        <VBox styleClass="section-card" spacing="16">
+            <Label text="1. Select Political Agent &amp; Mandate" styleClass="section-title"/>
+            <GridPane hgap="20" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+                </columnConstraints>
+                <VBox spacing="7" GridPane.columnIndex="0">
+                    <Label text="POLITICAL AGENT *" styleClass="form-label"/>
+                    <ComboBox fx:id="cbAgent" maxWidth="Infinity" onAction="#handleAgentSelected"/>
+                </VBox>
+                <VBox spacing="7" GridPane.columnIndex="1">
+                    <Label text="MANDATE *" styleClass="form-label"/>
+                    <ComboBox fx:id="cbMandate" maxWidth="Infinity" promptText="Select agent first…"/>
+                </VBox>
+            </GridPane>
+        </VBox>
+
+        <!-- Step 2 -->
+        <VBox styleClass="section-card" spacing="16">
+            <Label text="2. Complaint Information" styleClass="section-title"/>
+            <GridPane hgap="20" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+                </columnConstraints>
+                <VBox spacing="7" GridPane.columnIndex="0">
+                    <Label text="COMPLAINT DATE *" styleClass="form-label"/>
+                    <DatePicker fx:id="dpComplaintDate" maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="7" GridPane.columnIndex="1">
+                    <Label text="CATEGORY *" styleClass="form-label"/>
+                    <ComboBox fx:id="cbCategory" maxWidth="Infinity"/>
+                </VBox>
+            </GridPane>
+            <VBox spacing="7">
+                <Label text="DESCRIPTION *" styleClass="form-label"/>
+                <TextArea fx:id="taDescription" promptText="Describe the alleged misconduct in detail (mandatory)…"
+                          prefHeight="110" wrapText="true" styleClass="text-area"/>
+            </VBox>
+        </VBox>
+
+        <!-- Step 3: Optional extras -->
+        <VBox styleClass="section-card" spacing="16">
+            <Label text="3. Optional Extras (BR13 / BR14)" styleClass="section-title"/>
+            <VBox spacing="7">
+                <Label text="ADMINISTRATIVE REFERENCE NOTE (optional)" styleClass="form-label"/>
+                <TextField fx:id="tfRefNote" promptText="e.g. case reference, legal process number…" styleClass="text-field"/>
+            </VBox>
+
+            <!-- Attachment drop zone -->
+            <VBox spacing="7">
+                <Label text="ATTACHMENT (optional — BR13)" styleClass="form-label"/>
+
+                <!-- Drop zone -->
+                <VBox fx:id="dropZone" spacing="10" alignment="CENTER"
+                      style="-fx-background-color: #f0f9ff; -fx-background-radius: 10; -fx-border-color: #93c5fd; -fx-border-radius: 10; -fx-border-width: 2; -fx-border-style: dashed; -fx-padding: 28 20 28 20; -fx-cursor: hand;"
+                      onMouseClicked="#handleBrowseAttachment">
+                    <Label text="⬇  Drop file here or click to browse"
+                           style="-fx-font-size:14px; -fx-text-fill: #1E40AF; -fx-font-weight: bold;"/>
+                    <Label text="Supports: images (JPG, PNG, GIF), PDF, DOC, TXT"
+                           style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+                </VBox>
+
+                <!-- Chosen file display -->
+                <HBox fx:id="attachmentBar" spacing="10" alignment="CENTER_LEFT"
+                      managed="false" visible="false"
+                      style="-fx-background-color: #f0fdf4; -fx-background-radius: 6; -fx-border-color: #86efac; -fx-border-radius: 6; -fx-border-width: 1; -fx-padding: 10 14 10 14;">
+                    <Label fx:id="lblAttachIcon" text="📎" style="-fx-font-size: 16px;"/>
+                    <Label fx:id="lblAttachName" style="-fx-text-fill: #15803d; -fx-font-size: 13px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS"/>
+                    <Button text="✕" styleClass="btn-ghost"
+                            style="-fx-background-color: transparent; -fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-padding: 2 6 2 6;"
+                            onAction="#handleRemoveAttachment"/>
+                </HBox>
+            </VBox>
+        </VBox>
+
+        <!-- Submit -->
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <Button text="  Submit Complaint" styleClass="btn-primary" onAction="#handleSubmit"/>
+            <Button text="Clear Form" styleClass="btn-ghost" onAction="#handleClear"/>
+        </HBox>
+
+    </VBox>
+</ScrollPane>

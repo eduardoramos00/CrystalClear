@@ -1,0 +1,33 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title System Sequence Diagram (SSD) - US09
+
+actor "Ethics Committee Member" as ECM
+participant ":System" as S
+
+activate ECM
+ECM -> S : starts integrated situation consultation
+activate S
+S --> ECM : requests Political Agent identification (nationalIdNumber) and reference date
+deactivate S
+
+ECM -> S : selects Political Agent and enters requested date
+activate S
+
+alt if validated declarations exist for the selected date
+
+    opt if corrections or exceptional declarations exist (BR04)
+        S -> S : reconciles data prioritizing corrections (BR04)
+    end
+
+    S --> ECM : presents integrated situation (Professional Positions, Incomes, Assets, Business Participations)
+
+else no valid data found
+    S --> ECM : informs that no valid (VALIDATED) declarations were found for that date
+end
+deactivate S
+
+deactivate ECM
+@enduml

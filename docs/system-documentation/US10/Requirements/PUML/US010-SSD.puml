@@ -1,0 +1,49 @@
+@startuml US010-SSD
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Journalist" as Journalist
+participant ":System" as System
+
+activate Journalist
+
+    Journalist -> System : asks to analyse income evolution\nof a political agent
+    activate System
+
+        System --> Journalist : shows list of registered political agents
+    deactivate System
+
+    Journalist -> System : selects a political agent
+    activate System
+
+        System --> Journalist : requests start date of the analysis period
+    deactivate System
+
+    Journalist -> System : inputs start date
+    activate System
+
+        System --> Journalist : requests end date of the analysis period
+    deactivate System
+
+    Journalist -> System : inputs end date
+    activate System
+
+        alt at least two VALIDATED declarations found within the period
+
+            System --> Journalist : displays income evolution analysis:\n- per declaration: submission date,\n  total income, income breakdown\n  by source type (SUPPORT_SUBSIDY,\n  DIVIDEND, RENTAL, OTHER)\n  with amount, description and\n  institution (if applicable)\n- between consecutive declarations:\n  absolute and relative variation
+
+        else insufficient VALIDATED declarations found within the period
+
+            System --> Journalist : informs that at least two validated\ndeclarations are required for\nevolution analysis in the selected period
+
+        end
+
+    deactivate System
+
+deactivate Journalist
+
+@enduml

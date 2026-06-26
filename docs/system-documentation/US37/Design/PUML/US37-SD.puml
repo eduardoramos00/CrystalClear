@@ -1,0 +1,71 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title Sequence Diagram (SD) - US37: Export Declaration Data to Entities and Relationships CSV
+
+actor "Product Owner" as PO
+participant ":ExportFamilyNetworkUI" as UI
+participant ":ExportFamilyNetworkController" as CTRL
+participant "service:\nExportFamilyNetworkService" as SERV
+participant "inferenceService:\nFamilyRelationshipInferenceService" as INF
+participant ":DeclarationOfInterestsRepository" as REPO
+
+activate PO
+
+PO -> UI : starts family network export
+activate UI
+
+UI --> PO : requests entities target path\n(default: data/entities.csv)
+PO -> UI : confirms / provides custom path
+
+UI --> PO : requests relationships target path\n(default: data/relationships.csv)
+PO -> UI : confirms / provides custom path
+
+UI -> CTRL : export(entitiesPath, relationshipsPath)
+activate CTRL
+
+CTRL -> SERV : export(entitiesPath, relationshipsPath)
+activate SERV
+
+SERV -> REPO : findAll()
+activate REPO
+REPO --> SERV : allDeclarations
+deactivate REPO
+
+note over SERV
+  Filters to VALIDATED declarations only.
+  Extracts unique agent entities.
+  Extracts family member entities.
+  Builds declared relationship records.
+end note
+
+SERV -> INF : infer(declaredRelationships)
+activate INF
+note right of INF
+  Applies three rules (BR28 / AC1):
+  1. Symmetric: SPOUSE(A,B) => SPOUSE(B,A)
+                SIBLING(A,B) => SIBLING(B,A)
+  2. Inverse:   CHILD(A,B)  => PARENT(B,A)
+                GRANDCHILD(A,B) => GRANDPARENT(B,A)
+  3. Transitive: CHILD(A,B) + CHILD(B,C) => GRANDPARENT(A,C)
+  Deduplicates the full set before returning.
+end note
+INF --> SERV : allRelationships (declared + inferred)
+deactivate INF
+
+SERV -> SERV : writeEntitiesCsv(entitiesPath)
+SERV -> SERV : writeRelationshipsCsv(relationshipsPath)
+
+SERV --> CTRL : [entityCount, relationshipCount]
+deactivate SERV
+
+CTRL --> UI : [entityCount, relationshipCount]
+deactivate CTRL
+
+UI --> PO : reports row counts\nand confirms both files written
+deactivate UI
+
+deactivate PO
+
+@enduml

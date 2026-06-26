@@ -1,0 +1,30 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title System Sequence Diagram (SSD) - US08
+
+actor "Ethics Committee Member" as ECM
+participant ":System" as S
+
+ECM -> S : starts declaration validation
+activate S
+S --> ECM : presents submitted declarations list
+deactivate S
+
+ECM -> S : selects declaration
+activate S
+S --> ECM : displays declaration details
+deactivate S
+
+ECM -> S : enters validation decision
+activate S
+S --> ECM : requests section and comment\n(if inconsistencies are found)
+deactivate S
+
+ECM -> S : provides section and comment\n(if applicable)
+activate S
+S --> ECM : informs validation result\nand updated declaration status
+deactivate S
+
+@enduml

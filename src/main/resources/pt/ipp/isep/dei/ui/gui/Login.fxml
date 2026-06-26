@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="pt.ipp.isep.dei.ui.gui.LoginController"
+           styleClass="login-root"
+           prefWidth="1280" prefHeight="760">
+
+    <VBox alignment="CENTER" spacing="0" maxWidth="420">
+        <VBox styleClass="login-card" spacing="28">
+
+            <!-- Logo -->
+            <VBox alignment="CENTER" spacing="10">
+                <HBox alignment="CENTER">
+                    <VBox styleClass="login-logo-box" alignment="CENTER">
+                        <Label text="PT" styleClass="login-logo-text"/>
+                    </VBox>
+                </HBox>
+                <VBox alignment="CENTER" spacing="4">
+                    <Label text="Transparency Portal" styleClass="login-title"/>
+                    <Label text="Declaration of Interests System — Group G143" styleClass="login-subtitle"/>
+                </VBox>
+            </VBox>
+
+            <!-- Form -->
+            <VBox spacing="18">
+                <VBox spacing="7">
+                    <Label text="EMAIL" styleClass="form-label"/>
+                    <TextField fx:id="emailField" promptText="user@gov.pt" styleClass="text-field"/>
+                </VBox>
+                <VBox spacing="7">
+                    <Label text="PASSWORD" styleClass="form-label"/>
+                    <PasswordField fx:id="passwordField" promptText="••••••••" styleClass="password-field"/>
+                </VBox>
+
+                <Button text="Sign In" styleClass="btn-primary"
+                        maxWidth="Infinity" onAction="#handleLogin"/>
+
+                <Button text="Request Registration" styleClass="btn-secondary"
+                        maxWidth="Infinity" onAction="#handleRegister"/>
+            </VBox>
+
+        </VBox>
+    </VBox>
+</StackPane>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.ipp.isep.dei.ui.gui.DashboardController"
+            fitToWidth="true" fitToHeight="false"
+            styleClass="scroll-pane"
+            style="-fx-border-width: 0;">
+
+    <VBox spacing="28" styleClass="content-area">
+
+        <!-- Page Header -->
+        <HBox alignment="CENTER_LEFT" spacing="16">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Dashboard" styleClass="page-title"/>
+                <Label fx:id="lblWelcome" text="Overview of the Political Transparency Portal" styleClass="page-subtitle"/>
+            </VBox>
+            <Button text="Refresh" styleClass="btn-secondary" onAction="#handleRefresh"/>
+        </HBox>
+
+        <!-- Row 1: Four KPI cards (content set per role) -->
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+            </columnConstraints>
+
+            <VBox GridPane.columnIndex="0" styleClass="metric-card" spacing="10">
+                <Label fx:id="lblKpiTitle1" styleClass="metric-label"/>
+                <Label fx:id="lblKpiValue1" text="—" styleClass="metric-value"/>
+                <Label fx:id="lblKpiHint1" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+            </VBox>
+
+            <VBox GridPane.columnIndex="1" styleClass="metric-card" spacing="10">
+                <Label fx:id="lblKpiTitle2" styleClass="metric-label"/>
+                <Label fx:id="lblKpiValue2" text="—" styleClass="metric-value"/>
+                <Label fx:id="lblKpiHint2" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+            </VBox>
+
+            <VBox GridPane.columnIndex="2" styleClass="metric-card" spacing="10">
+                <Label fx:id="lblKpiTitle3" styleClass="metric-label"/>
+                <Label fx:id="lblKpiValue3" text="—" styleClass="metric-value"/>
+                <Label fx:id="lblKpiHint3" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+            </VBox>
+
+            <VBox GridPane.columnIndex="3" styleClass="metric-card" spacing="10">
+                <Label fx:id="lblKpiTitle4" styleClass="metric-label"/>
+                <Label fx:id="lblKpiValue4" text="—" styleClass="metric-value"/>
+                <Label fx:id="lblKpiHint4" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+            </VBox>
+        </GridPane>
+
+        <!-- Row 2: two extra KPI cards + System Status (role dependent) -->
+        <GridPane fx:id="row2" hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+            </columnConstraints>
+
+            <VBox fx:id="card5" GridPane.columnIndex="0" styleClass="metric-card" spacing="10">
+                <Label fx:id="lblKpiTitle5" styleClass="metric-label"/>
+                <Label fx:id="lblKpiValue5" text="—" styleClass="metric-value"/>
+                <Label fx:id="lblKpiHint5" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+            </VBox>
+
+            <VBox fx:id="card6" GridPane.columnIndex="1" styleClass="metric-card" spacing="10">
+                <Label fx:id="lblKpiTitle6" styleClass="metric-label"/>
+                <Label fx:id="lblKpiValue6" text="—" styleClass="metric-value"/>
+                <Label fx:id="lblKpiHint6" style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;"/>
+            </VBox>
+
+            <VBox fx:id="statusCard" GridPane.columnIndex="2" styleClass="section-card" spacing="14">
+                <Label text="System Status" styleClass="section-title"/>
+                <VBox spacing="8">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Server:" style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 100;"/>
+                        <Label text="Operational" style="-fx-font-size: 12px; -fx-text-fill: #16a34a; -fx-font-weight: bold;"/>
+                    </HBox>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Database:" style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 100;"/>
+                        <Label text="In-memory" style="-fx-font-size: 12px; -fx-text-fill: #1E40AF;"/>
+                    </HBox>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Version:" style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 100;"/>
+                        <Label text="Sprint 2 — G143" style="-fx-font-size: 12px; -fx-text-fill: #334155;"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </GridPane>
+
+        <!-- Declarations table (title and content depend on role) -->
+        <VBox fx:id="declCard" styleClass="section-card" spacing="14">
+            <Label fx:id="lblTableTitle" text="Recent Declarations" styleClass="section-title"/>
+            <TableView fx:id="recentTable" prefHeight="220">
+                <columns>
+                    <TableColumn fx:id="colRecentAgent"  text="Agent"           prefWidth="200"/>
+                    <TableColumn fx:id="colRecentYear"   text="Ref. Year"       prefWidth="80"/>
+                    <TableColumn fx:id="colRecentType"   text="Type"            prefWidth="110"/>
+                    <TableColumn fx:id="colRecentStatus" text="Status"          prefWidth="120"/>
+                    <TableColumn fx:id="colRecentDate"   text="Submission Date" prefWidth="150"/>
+                </columns>
+                <placeholder><Label text="No declarations registered" style="-fx-text-fill: #94a3b8;"/></placeholder>
+            </TableView>
+        </VBox>
+
+        <!-- Complaints table (citizen only) -->
+        <VBox fx:id="complaintsCard" styleClass="section-card" spacing="14" managed="false" visible="false">
+            <Label text="My Complaints" styleClass="section-title"/>
+            <TableView fx:id="complaintsTable" prefHeight="220">
+                <columns>
+                    <TableColumn fx:id="colCompCategory" text="Category"  prefWidth="180"/>
+                    <TableColumn fx:id="colCompDate"     text="Submitted" prefWidth="120"/>
+                    <TableColumn fx:id="colCompStatus"   text="Status"    prefWidth="130"/>
+                    <TableColumn fx:id="colCompResult"   text="Assessment Result" prefWidth="180"/>
+                </columns>
+                <placeholder><Label text="No complaints submitted yet" style="-fx-text-fill: #94a3b8;"/></placeholder>
+            </TableView>
+        </VBox>
+
+    </VBox>
+</ScrollPane>

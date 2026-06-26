@@ -1,0 +1,35 @@
+@startuml US04-SSD
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Administrator" as Admin
+participant ":System" as System
+
+activate Admin
+
+    Admin -> System : asks to register a new institution
+    activate System
+
+        System --> Admin : requests institution type selection\nand institution data
+    deactivate System
+
+    Admin -> System : selects institution type and\ntypes name, tax registration number,\nnature, address, municipality, parish (optional)
+    activate System
+
+        System --> Admin : displays entered data and requests confirmation
+    deactivate System
+
+    Admin -> System : confirms data
+    activate System
+
+        System --> Admin : informs that the institution\nwas successfully registered
+
+    deactivate System
+
+deactivate Admin
+
+@enduml

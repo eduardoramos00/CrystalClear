@@ -1,0 +1,171 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title Sequence Diagram (SD) - US02: Accept or Reject Registration Requests
+
+actor "Administrator" as ADM
+participant ":ReviewRequestUI" as UI
+participant ":ReviewRequestController" as CTRL
+participant "service:ReviewRequestService" as SERV
+participant ":RegistrationRequestRepository" as REQ_REPO
+participant "request:RegistrationRequest" as REQ
+participant ":UserRepository" as USER_REPO
+participant "user:User" as USER
+participant "emailService:\nEmailNotificationService" as EMAIL
+
+activate ADM
+
+ADM -> UI : starts review of pending requests
+activate UI
+
+UI -> CTRL : getPendingRequests()
+activate CTRL
+
+CTRL -> SERV : getPendingRequests()
+activate SERV
+
+SERV -> REQ_REPO : findPending()
+activate REQ_REPO
+REQ_REPO --> SERV : pendingList
+deactivate REQ_REPO
+
+SERV --> CTRL : pendingList
+deactivate SERV
+
+CTRL --> UI : pendingList
+deactivate CTRL
+
+UI --> ADM : presents list of pending requests
+deactivate UI
+
+ADM -> UI : selects a request
+activate UI
+
+UI -> CTRL : selectRequest(index)
+activate CTRL
+
+CTRL -> REQ_REPO : findPending()
+activate REQ_REPO
+REQ_REPO --> CTRL : pendingList
+deactivate REQ_REPO
+
+note over CTRL
+  Controller stores the selected
+  RegistrationRequest as internal state
+  for the subsequent decision step.
+end note
+
+CTRL --> UI : selectedRequest details
+deactivate CTRL
+
+UI --> ADM : presents request details\nand asks for decision (approve / reject)
+deactivate UI
+
+ADM -> UI : provides decision
+activate UI
+
+alt decision is APPROVE
+
+    UI -> CTRL : approve()
+    activate CTRL
+
+    CTRL -> SERV : approve(selectedRequest, admin)
+    activate SERV
+
+    SERV -> REQ : approve()
+    activate REQ
+    note right of REQ
+      BR03: status → APPROVED
+      processedAt = LocalDate.now()
+    end note
+    REQ --> SERV : request updated
+    deactivate REQ
+
+    SERV -> USER ** : <<create>> buildUser(selectedRequest)
+    note right of SERV
+      BR03: switch on UserRole →
+      new Citizen / Journalist /
+      PoliticalAgent / Administrator /
+      EthicsCommitteeMember
+    end note
+    activate USER
+    USER --> SERV : user
+    deactivate USER
+
+    SERV -> USER_REPO : save(user)
+    activate USER_REPO
+    USER_REPO --> SERV : saved
+    deactivate USER_REPO
+
+    SERV -> EMAIL : sendApprovalNotification(\n  selectedRequest.getEmail(),\n  selectedRequest.getName())
+    activate EMAIL
+    note right of EMAIL
+      AC1: Notifies registrant that their
+      account has been created and they
+      may now log in to the platform.
+      AC2: Concrete provider resolved by
+      EmailServiceFactory from config file.
+    end note
+    EMAIL --> SERV : notified
+    deactivate EMAIL
+
+    SERV --> CTRL : success
+    deactivate SERV
+
+    CTRL --> UI : success
+    deactivate CTRL
+
+    UI --> ADM : confirms request APPROVED\nand user account created
+
+else decision is REJECT
+
+    UI --> ADM : requests rejection reason
+    deactivate UI
+    ADM -> UI : enters rejection reason
+    activate UI
+
+    UI -> CTRL : reject(reason)
+    activate CTRL
+
+    CTRL -> SERV : reject(selectedRequest, reason, admin)
+    activate SERV
+
+    SERV -> REQ : reject(reason)
+    activate REQ
+    note right of REQ
+      BR12: throws IllegalArgumentException
+      if reason is null or blank.
+      status → REJECTED
+      rejectionReason = reason
+      processedAt = LocalDate.now()
+    end note
+    REQ --> SERV : request updated
+    deactivate REQ
+
+    SERV -> EMAIL : sendRejectionNotification(\n  selectedRequest.getEmail(),\n  selectedRequest.getName(), reason)
+    activate EMAIL
+    note right of EMAIL
+      AC1: Notifies registrant that their
+      request was rejected, including the
+      reason provided by the Administrator.
+      AC2: Concrete provider resolved by
+      EmailServiceFactory from config file.
+    end note
+    EMAIL --> SERV : notified
+    deactivate EMAIL
+
+    SERV --> CTRL : success
+    deactivate SERV
+
+    CTRL --> UI : success
+    deactivate CTRL
+
+    UI --> ADM : confirms request REJECTED\nwith recorded reason
+
+end
+
+deactivate UI
+deactivate ADM
+
+@enduml

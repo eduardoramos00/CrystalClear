@@ -1,0 +1,94 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title Sequence Diagram (SD) - US01: Request Platform Registration
+
+actor "Future User" as FU
+participant ":RegisterUserUI" as UI
+participant ":RegisterUserController" as CTRL
+participant "service:RegisterUserService" as SERV
+participant ":InstitutionRepository" as INST_REPO
+participant ":RegistrationRequestRepository" as REQ_REPO
+participant "request:RegistrationRequest" as REQ
+
+activate FU
+
+FU -> UI : starts registration process
+activate UI
+
+UI --> FU : requests name, email, password\nand role selection
+deactivate UI
+
+FU -> UI : enters name, email, password\nand selects role
+activate UI
+
+opt role is POLITICAL_AGENT
+    UI -> CTRL : getInstitutions()
+    activate CTRL
+    CTRL -> SERV : getInstitutions()
+    activate SERV
+    SERV -> INST_REPO : findAll()
+    activate INST_REPO
+    INST_REPO --> SERV : institutionList
+    deactivate INST_REPO
+    SERV --> CTRL : institutionList
+    deactivate SERV
+    CTRL --> UI : institutionList
+    deactivate CTRL
+
+    UI --> FU : displays institutions\nand requests politicalRole + institution
+    deactivate UI
+    FU -> UI : selects politicalRole and institution
+    activate UI
+end
+
+UI -> CTRL : submitRequest(dto: RegistrationRequestDTO)
+activate CTRL
+
+CTRL -> SERV : createRequest(dto)
+activate SERV
+
+alt role == CITIZEN
+    SERV -> REQ ** : new CitizenRegistrationRequest(name, email, password, nationalId)
+else role == JOURNALIST
+    SERV -> REQ ** : new JournalistRegistrationRequest(name, email, password, pressCard)
+else role == POLITICAL_AGENT
+    SERV -> REQ ** : new PoliticalAgentRegistrationRequest(name, email, password,\n  nationalId, politicalRole, institution)
+else role == ADMINISTRATOR
+    SERV -> REQ ** : new AdministratorRegistrationRequest(name, email, password)
+else role == ETHICS_COMMITTEE_MEMBER
+    SERV -> REQ ** : new EthicsCommitteeRegistrationRequest(name, email, password)
+end
+
+note over REQ
+  BR15: password validated in constructor
+  BR03: status set to PENDING on creation
+  BR03: processedAt = null
+end note
+
+activate REQ
+REQ --> SERV : request (status=PENDING)
+deactivate REQ
+
+SERV -> REQ_REPO : save(request)
+activate REQ_REPO
+REQ_REPO --> SERV : saved
+deactivate REQ_REPO
+
+SERV --> CTRL : request
+deactivate SERV
+
+CTRL --> UI : request
+deactivate CTRL
+
+alt valid data
+    UI --> FU : informs success — registration pending admin approval
+else invalid data or password does not meet BR15
+    UI --> FU : informs error — prompts user to correct data
+end
+
+deactivate UI
+deactivate FU
+
+@enduml

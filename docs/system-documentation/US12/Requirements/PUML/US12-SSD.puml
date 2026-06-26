@@ -1,0 +1,26 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title System Sequence Diagram (SSD) - US12 (Make a complaint)
+
+actor "Citizen" as C
+participant ":System" as S
+
+activate C
+C -> S : starts the process to make a complaint
+activate S
+S --> C : requests complaint details (involved politicians, complaint date, category, description, reference note, attachment)
+deactivate S
+
+C -> S : enters the requested data and submits
+activate S
+alt at least one listed politician matches an active mandate
+    S --> C : records the complaint and informs success
+else no listed politician matches an active mandate
+    S --> C : informs error (no active politician identified) and requests data correction
+end
+deactivate S
+
+deactivate C
+@enduml

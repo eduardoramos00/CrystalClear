@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<SplitPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="pt.ipp.isep.dei.ui.gui.ViewComplaintsFXController"
+           orientation="HORIZONTAL"
+           dividerPositions="0.44"
+           style="-fx-background-color: #f8fafc; -fx-padding: 36;">
+
+    <!-- Left: list -->
+    <VBox spacing="18" minWidth="320">
+        <VBox spacing="5">
+            <Label text="Citizen Complaints" styleClass="page-title"/>
+            <Label text="Ethics Committee — View and assess complaints  (US27)" styleClass="page-subtitle"/>
+        </VBox>
+
+        <VBox styleClass="section-card" spacing="14" VBox.vgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="All Complaints" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblCount" text="0"
+                       style="-fx-font-size:12px; -fx-text-fill:#64748b;"/>
+                <Button text="Refresh" styleClass="btn-ghost" onAction="#handleRefresh"/>
+            </HBox>
+
+            <TableView fx:id="tblComplaints" VBox.vgrow="ALWAYS" prefHeight="500">
+                <columns>
+                    <TableColumn fx:id="colCitizen"  text="Citizen"    prefWidth="120"/>
+                    <TableColumn fx:id="colCategory" text="Category"   prefWidth="110"/>
+                    <TableColumn fx:id="colDate"     text="Date"       prefWidth="90"/>
+                    <TableColumn fx:id="colStatus"   text="Status"     prefWidth="90"/>
+                </columns>
+                <placeholder><Label text="No complaints submitted" style="-fx-text-fill:#94a3b8;"/></placeholder>
+            </TableView>
+        </VBox>
+    </VBox>
+
+    <!-- Right: detail + assess + report -->
+    <VBox spacing="14" minWidth="340">
+        <VBox fx:id="emptyState" spacing="12" alignment="CENTER" VBox.vgrow="ALWAYS">
+            <Label text="Select a complaint" style="-fx-font-size:15px; -fx-text-fill:#94a3b8;"/>
+            <Label text="Click a row to see the full record and assessment options."
+                   style="-fx-font-size:12px; -fx-text-fill:#cbd5e1;" wrapText="true"/>
+        </VBox>
+
+        <ScrollPane fx:id="detailPane" fitToWidth="true" styleClass="scroll-pane"
+                    managed="false" visible="false" VBox.vgrow="ALWAYS">
+            <VBox spacing="14">
+
+                <!-- Header toolbar -->
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button fx:id="btnViewAttachment" text="📎  View Attachment" styleClass="btn-secondary"
+                            managed="false" visible="false" onAction="#handleViewAttachment"/>
+                    <Button text="📄  Generate Report" styleClass="btn-ghost" onAction="#handleGenerateReport"/>
+                </HBox>
+
+                <!-- Core details -->
+                <VBox styleClass="section-card" spacing="12">
+                    <Label text="Complaint Details" styleClass="section-title"/>
+                    <GridPane hgap="16" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="120" maxWidth="120"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Submitted by:" style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <Label fx:id="detCitizen" style="-fx-font-weight:bold;-fx-text-fill:#0f172a;" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <Label text="Category:"    style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <Label fx:id="detCategory" style="-fx-text-fill:#0f172a;" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        <Label text="Complaint date:" style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <Label fx:id="detDate" style="-fx-text-fill:#0f172a;" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                        <Label text="Submitted at:"   style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <Label fx:id="detSubmittedAt" style="-fx-text-fill:#0f172a;" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                        <Label text="Status:"      style="-fx-text-fill:#64748b;-fx-font-size:12px;" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                        <Label fx:id="detStatus" style="-fx-font-weight:bold;" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                    </GridPane>
+                </VBox>
+
+                <!-- Mandates -->
+                <VBox styleClass="section-card" spacing="10">
+                    <Label text="Targeted Mandates" styleClass="section-title"/>
+                    <ListView fx:id="lvMandates" prefHeight="90"
+                              style="-fx-background-color:white; -fx-border-color:#e2e8f0; -fx-border-radius:6; -fx-border-width:1;">
+                        <placeholder><Label text="No mandates" style="-fx-text-fill:#94a3b8;"/></placeholder>
+                    </ListView>
+                </VBox>
+
+                <!-- Description -->
+                <VBox styleClass="section-card" spacing="8">
+                    <Label text="Description" styleClass="section-title"/>
+                    <TextArea fx:id="detDescription" editable="false" wrapText="true" prefHeight="90"
+                              style="-fx-background-color:#f8fafc; -fx-border-color:#e2e8f0; -fx-border-radius:6; -fx-border-width:1;"/>
+                    <Label fx:id="detRefNote" style="-fx-font-size:12px; -fx-text-fill:#64748b;" wrapText="true"/>
+                    <HBox fx:id="attachmentInfoBar" spacing="8" alignment="CENTER_LEFT"
+                          managed="false" visible="false">
+                        <Label fx:id="lblAttachIcon" style="-fx-font-size:14px;"/>
+                        <Label fx:id="lblAttachFile" style="-fx-font-size:12px; -fx-text-fill:#1E40AF;" wrapText="true"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Assessment result (if already assessed) -->
+                <VBox fx:id="assessedBox" styleClass="section-card" spacing="10"
+                      managed="false" visible="false"
+                      style="-fx-border-color:#86efac; -fx-background-color:#f0fdf4;">
+                    <Label text="Assessment Result" styleClass="section-title" style="-fx-text-fill:#15803d;"/>
+                    <HBox spacing="8">
+                        <Label text="Result:"   style="-fx-min-width:90; -fx-text-fill:#64748b; -fx-font-size:12px;"/>
+                        <Label fx:id="detAssResult" style="-fx-font-weight:bold;"/>
+                    </HBox>
+                    <HBox spacing="8">
+                        <Label text="Reason:"   style="-fx-min-width:90; -fx-text-fill:#64748b; -fx-font-size:12px;"/>
+                        <Label fx:id="detAssReason" wrapText="true" style="-fx-text-fill:#334155;"/>
+                    </HBox>
+                    <HBox spacing="8">
+                        <Label text="Assessed by:" style="-fx-min-width:90; -fx-text-fill:#64748b; -fx-font-size:12px;"/>
+                        <Label fx:id="detAssessor" style="-fx-text-fill:#0f172a;"/>
+                    </HBox>
+                    <HBox spacing="8">
+                        <Label text="Assessed on:" style="-fx-min-width:90; -fx-text-fill:#64748b; -fx-font-size:12px;"/>
+                        <Label fx:id="detAssessedAt" style="-fx-text-fill:#0f172a;"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Assess form (OPEN complaints only, EC members only) -->
+                <VBox fx:id="assessForm" styleClass="section-card" spacing="14"
+                      managed="false" visible="false"
+                      style="-fx-border-color:#bfdbfe; -fx-background-color:#eff6ff;">
+                    <Label text="Assess this Complaint  (US27)" styleClass="section-title"
+                           style="-fx-text-fill:#1e40af;"/>
+                    <HBox spacing="12">
+                        <Button text="  ✓  Mark VALID" styleClass="btn-success"
+                                maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#handleMarkValid"/>
+                        <Button text="  ✕  Mark INVALID" styleClass="btn-danger"
+                                maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#handleMarkInvalid"/>
+                    </HBox>
+                    <VBox fx:id="reasonBox" spacing="10" managed="false" visible="false">
+                        <Label text="REASON (mandatory for INVALID — BR26)" styleClass="form-label"
+                               style="-fx-text-fill:#b91c1c;"/>
+                        <TextField fx:id="tfReason" promptText="Explain why the complaint is invalid…"
+                                   styleClass="text-field"/>
+                        <HBox spacing="10">
+                            <Button text="Confirm Rejection" styleClass="btn-danger" onAction="#handleConfirmInvalid"/>
+                            <Button text="Cancel" styleClass="btn-ghost" onAction="#handleCancelAssess"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+    </VBox>
+</SplitPane>

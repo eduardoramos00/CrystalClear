@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Use Case Diagram - US06
+
+left to right direction
+
+actor "Political Agent" as PA
+
+rectangle "Transparency Portal System" {
+    usecase "US06 - Submit a Declaration\nof Interests" as UC06
+    usecase "Provide Income Data" as Income
+    usecase "Provide Professional\nPosition Data" as Position
+    usecase "Provide Asset Data" as Asset
+    usecase "Provide Business\nParticipation Data" as Business
+    usecase "Provide Subsidy Data" as Subsidy
+}
+
+PA --> UC06
+
+UC06 ..> Income : <<include>>
+UC06 ..> Position : <<include>>
+UC06 ..> Asset : <<include>>
+UC06 ..> Business : <<include>>
+UC06 ..> Subsidy : <<include>>
+
+note right of UC06
+  **Declaration must include:**
+  - Income (value + institution)
+  - Professional positions (nature, function, remuneration)
+  - Assets (description + value)
+  - Business participations (shares + market value)
+  - Subsidy
+end note
+
+@enduml

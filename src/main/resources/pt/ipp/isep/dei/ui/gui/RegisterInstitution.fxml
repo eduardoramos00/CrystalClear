@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.ui.gui.RegisterInstitutionFXController"
+      spacing="24" styleClass="content-area">
+
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Register Institution" styleClass="page-title"/>
+            <Label text="US04 — Register a new institution in the system" styleClass="page-subtitle"/>
+        </VBox>
+    </HBox>
+
+    <VBox styleClass="section-card" spacing="16" maxWidth="600">
+        <Label text="Institution Details" styleClass="section-title"/>
+
+        <GridPane hgap="16" vgap="12">
+            <columnConstraints>
+                <ColumnConstraints minWidth="160" prefWidth="160"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <Label text="Name *" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
+            <TextField fx:id="tfName" promptText="Institution name" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Type *" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
+            <ComboBox fx:id="cbType" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="Tax Reg. Number *" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
+            <TextField fx:id="tfTaxNumber" promptText="e.g. 500123456" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Nature *" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
+            <TextField fx:id="tfNature" promptText="e.g. Public" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+            <Label text="Address *" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label"/>
+            <TextField fx:id="tfAddress" promptText="Street address" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+            <Label text="Municipality *" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label"/>
+            <ComboBox fx:id="cbMunicipality" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+            <Label text="Parish" GridPane.rowIndex="6" GridPane.columnIndex="0" styleClass="form-label"/>
+            <ComboBox fx:id="cbParish" maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+        </GridPane>
+
+
+        <HBox spacing="12">
+            <Button text="Register Institution" styleClass="btn-primary" onAction="#handleRegister"/>
+            <Button text="Clear" styleClass="btn-secondary" onAction="#handleClear"/>
+        </HBox>
+    </VBox>
+
+</VBox>

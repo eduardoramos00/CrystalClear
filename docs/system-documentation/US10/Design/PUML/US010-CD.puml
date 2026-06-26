@@ -1,0 +1,108 @@
+@startuml US010-CD
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam class {
+  BackgroundColor White
+  BorderColor #2C3E50
+  ArrowColor #2C3E50
+}
+
+' ─────────────────────────────────────
+'  PURE FABRICATIONS
+' ─────────────────────────────────────
+
+class AnalyseIncomeEvolutionUI {
+  + run() : void
+  + showPoliticalAgents(agents : List<PoliticalAgent>) : void
+  + showEvolutionAnalysis(result : IncomeEvolutionResult) : void
+  + showInsufficientDeclarationsMessage() : void
+}
+
+class AnalyseIncomeEvolutionController {
+  + getAllPoliticalAgents() : List<PoliticalAgent>
+  + analyseIncomeEvolution(agentId : String, startDate : Date, endDate : Date) : IncomeEvolutionResult
+}
+
+class PoliticalAgentRepository {
+  + findAll() : List<PoliticalAgent>
+  + findById(id : String) : PoliticalAgent
+}
+
+class DeclarationRepository {
+  + findValidatedByAgentInPeriod(agentId : String, startDate : Date, endDate : Date) : List<DeclarationOfInterests>
+}
+
+class IncomeEvolutionResult {
+  - declarationTotals : List<DeclarationIncomeData>
+  + getDeclarationTotals() : List<DeclarationIncomeData>
+}
+
+class DeclarationIncomeData {
+  - submissionDate : Date
+  - referenceYear : int
+  - totalIncome : BigDecimal
+  - absoluteVariation : BigDecimal
+  - relativeVariation : double
+  - incomeItems : List<IncomeItem>
+}
+
+' ─────────────────────────────────────
+'  DOMAIN CLASSES
+' ─────────────────────────────────────
+
+class PoliticalAgent {
+  - nationalIdNumber : String
+  - name : String
+  - email : String
+}
+
+class DeclarationOfInterests {
+  - declarationType : AssetDeclarationType
+  - submissionDate : Date
+  - referenceYear : int
+  - status : DeclarationStatus
+  + getTotalIncome() : BigDecimal
+  + getIncomeSection() : IncomeSection
+}
+
+abstract class Section {
+}
+
+class IncomeSection {
+  + getTotalAmount() : BigDecimal
+  + getItems() : List<IncomeItem>
+}
+
+class IncomeItem {
+  - amount : BigDecimal
+  - description : String
+  - source : IncomeSource
+  - startDate : Date
+  - endDate : Date
+  + getAmount() : BigDecimal
+}
+
+' ─────────────────────────────────────
+'  RELATIONS
+' ─────────────────────────────────────
+
+Section <|-- IncomeSection
+
+DeclarationOfInterests "1" *--> "0..*" Section : has >
+IncomeSection "1" *--> "0..*" IncomeItem : contains >
+
+AnalyseIncomeEvolutionUI ..> AnalyseIncomeEvolutionController : uses
+AnalyseIncomeEvolutionUI ..> IncomeEvolutionResult : displays
+
+AnalyseIncomeEvolutionController ..> PoliticalAgentRepository : uses
+AnalyseIncomeEvolutionController ..> DeclarationRepository : uses
+AnalyseIncomeEvolutionController ..> IncomeEvolutionResult : creates
+
+PoliticalAgentRepository ..> PoliticalAgent : knows
+DeclarationRepository ..> DeclarationOfInterests : knows
+
+IncomeEvolutionResult "1" *--> "0..*" DeclarationIncomeData : contains >
+DeclarationIncomeData ..> IncomeItem : references
+
+@enduml

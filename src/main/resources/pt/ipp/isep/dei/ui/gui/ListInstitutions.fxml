@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.ui.gui.ListInstitutionsFXController"
+      spacing="24" styleClass="content-area">
+
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="List Institutions" styleClass="page-title"/>
+            <Label text="US03 — Institutions grouped by type, sorted alphabetically" styleClass="page-subtitle"/>
+        </VBox>
+        <Button text="Refresh" styleClass="btn-secondary" onAction="#handleRefresh"/>
+    </HBox>
+
+    <VBox styleClass="section-card" spacing="16" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label text="All Institutions" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblCount" text="0 institution(s)" style="-fx-font-size: 12px; -fx-text-fill: #64748b;"/>
+        </HBox>
+
+        <TableView fx:id="tblInstitutions" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colType"        text="Type"         prefWidth="140"/>
+                <TableColumn fx:id="colName"        text="Name"         prefWidth="240"/>
+                <TableColumn fx:id="colNature"      text="Nature"       prefWidth="120"/>
+                <TableColumn fx:id="colMunicipality" text="Municipality" prefWidth="180"/>
+            </columns>
+            <placeholder><Label text="No institutions registered" style="-fx-text-fill: #94a3b8;"/></placeholder>
+        </TableView>
+    </VBox>
+
+</VBox>

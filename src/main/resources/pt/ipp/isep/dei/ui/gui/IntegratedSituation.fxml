@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.ui.gui.IntegratedSituationFXController"
+      spacing="24" styleClass="content-area">
+
+    <VBox spacing="5">
+        <Label text="Integrated Situation" styleClass="page-title"/>
+        <Label text="Ethics Committee — US09: Consult the full political situation of an agent on a given date" styleClass="page-subtitle"/>
+    </VBox>
+
+    <!-- Search form -->
+    <VBox styleClass="section-card" spacing="16">
+        <Label text="Query Parameters" styleClass="section-title"/>
+        <GridPane hgap="20" vgap="14">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+            </columnConstraints>
+            <VBox spacing="7" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="POLITICAL AGENT" styleClass="form-label"/>
+                <ComboBox fx:id="cbAgent" promptText="Select agent..." maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="7" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="REFERENCE DATE" styleClass="form-label"/>
+                <DatePicker fx:id="dpDate" maxWidth="Infinity"/>
+            </VBox>
+        </GridPane>
+        <HBox spacing="12">
+            <Button text="  Generate Report" styleClass="btn-primary" onAction="#handleGenerate"/>
+            <Button text="Clear" styleClass="btn-ghost" onAction="#handleClear"/>
+        </HBox>
+    </VBox>
+
+    <!-- Results -->
+    <ScrollPane fx:id="resultPane" fitToWidth="true" styleClass="scroll-pane"
+                managed="false" visible="false" VBox.vgrow="ALWAYS">
+        <VBox spacing="16">
+
+            <!-- Identification block -->
+            <VBox styleClass="section-card" spacing="12">
+                <Label text="Agent Identification" styleClass="section-title"/>
+                <GridPane hgap="20" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50"/>
+                    </columnConstraints>
+                    <HBox spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <Label text="Name:" style="-fx-min-width:100; -fx-text-fill:#64748b; -fx-font-size:12px;"/>
+                        <Label fx:id="lblAgentName" style="-fx-font-weight:bold; -fx-text-fill:#0f172a;"/>
+                    </HBox>
+                    <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <Label text="National ID:" style="-fx-min-width:100; -fx-text-fill:#64748b; -fx-font-size:12px;"/>
+                        <Label fx:id="lblAgentId" style="-fx-text-fill:#0f172a;"/>
+                    </HBox>
+                    <HBox spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                        <Label text="Reference Date:" style="-fx-min-width:100; -fx-text-fill:#64748b; -fx-font-size:12px;"/>
+                        <Label fx:id="lblRefDate" style="-fx-text-fill:#0f172a;"/>
+                    </HBox>
+                    <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <Label text="Source Decls:" style="-fx-min-width:100; -fx-text-fill:#64748b; -fx-font-size:12px;"/>
+                        <Label fx:id="lblSrcDecls" style="-fx-text-fill:#1E40AF; -fx-font-weight:bold;"/>
+                    </HBox>
+                </GridPane>
+            </VBox>
+
+            <!-- KPI totals row — first 4 -->
+            <GridPane hgap="16">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
+                </columnConstraints>
+                <VBox GridPane.columnIndex="0" styleClass="metric-card" spacing="8">
+                    <Label text="ACTIVE POSITIONS" styleClass="metric-label"/>
+                    <Label fx:id="lblKpiPos" text="0" styleClass="metric-value,metric-value-blue"/>
+                </VBox>
+                <VBox GridPane.columnIndex="1" styleClass="metric-card" spacing="8">
+                    <Label text="TOTAL INCOME (EUR)" styleClass="metric-label"/>
+                    <Label fx:id="lblKpiInc" text="0.00" styleClass="metric-value,metric-value-green" style="-fx-font-size:22px;"/>
+                </VBox>
+                <VBox GridPane.columnIndex="2" styleClass="metric-card" spacing="8">
+                    <Label text="ASSETS VALUE (EUR)" styleClass="metric-label"/>
+                    <Label fx:id="lblKpiAss" text="0.00" styleClass="metric-value,metric-value-amber" style="-fx-font-size:22px;"/>
+                </VBox>
+                <VBox GridPane.columnIndex="3" styleClass="metric-card" spacing="8">
+                    <Label text="PARTICIPATIONS (EUR)" styleClass="metric-label"/>
+                    <Label fx:id="lblKpiPar" text="0.00" styleClass="metric-value,metric-value-slate" style="-fx-font-size:22px;"/>
+                </VBox>
+            </GridPane>
+
+            <!-- KPI — household -->
+            <HBox spacing="16">
+                <VBox styleClass="metric-card" spacing="8" HBox.hgrow="ALWAYS">
+                    <Label text="HOUSEHOLD MEMBERS" styleClass="metric-label"/>
+                    <Label fx:id="lblKpiHousehold" text="0" styleClass="metric-value,metric-value-blue"/>
+                </VBox>
+            </HBox>
+
+            <!-- Positions table -->
+            <VBox styleClass="section-card" spacing="10">
+                <Label text="Active Professional Positions" styleClass="section-title"/>
+                <TableView fx:id="tblPositions" prefHeight="160">
+                    <columns>
+                        <TableColumn fx:id="colPosType"  text="Type"       prefWidth="100"/>
+                        <TableColumn fx:id="colPosInst"  text="Institution" prefWidth="180"/>
+                        <TableColumn fx:id="colPosStart" text="Start"      prefWidth="90"/>
+                        <TableColumn fx:id="colPosEnd"   text="End"        prefWidth="90"/>
+                        <TableColumn fx:id="colPosPay"   text="Payment"    prefWidth="100"/>
+                    </columns>
+                    <placeholder><Label text="No active positions" style="-fx-text-fill:#94a3b8;"/></placeholder>
+                </TableView>
+            </VBox>
+
+            <!-- Incomes table -->
+            <VBox styleClass="section-card" spacing="10">
+                <Label text="Active Incomes" styleClass="section-title"/>
+                <TableView fx:id="tblIncomes" prefHeight="160">
+                    <columns>
+                        <TableColumn fx:id="colIncSrc"   text="Source"      prefWidth="130"/>
+                        <TableColumn fx:id="colIncDesc"  text="Description" prefWidth="180"/>
+                        <TableColumn fx:id="colIncAmt"   text="Amount"      prefWidth="100"/>
+                        <TableColumn fx:id="colIncStart" text="Start"       prefWidth="90"/>
+                        <TableColumn fx:id="colIncEnd"   text="End"         prefWidth="90"/>
+                    </columns>
+                    <placeholder><Label text="No active incomes" style="-fx-text-fill:#94a3b8;"/></placeholder>
+                </TableView>
+            </VBox>
+
+            <!-- Assets table -->
+            <VBox styleClass="section-card" spacing="10">
+                <Label text="Assets" styleClass="section-title"/>
+                <TableView fx:id="tblAssets" prefHeight="160">
+                    <columns>
+                        <TableColumn fx:id="colAssType"  text="Type"        prefWidth="80"/>
+                        <TableColumn fx:id="colAssDesc"  text="Description" prefWidth="180"/>
+                        <TableColumn fx:id="colAssVal"   text="Est. Value"  prefWidth="110"/>
+                        <TableColumn fx:id="colAssDate"  text="Acquired"    prefWidth="90"/>
+                    </columns>
+                    <placeholder><Label text="No assets" style="-fx-text-fill:#94a3b8;"/></placeholder>
+                </TableView>
+            </VBox>
+
+            <!-- Participations table -->
+            <VBox styleClass="section-card" spacing="10">
+                <Label text="Business Participations" styleClass="section-title"/>
+                <TableView fx:id="tblParts" prefHeight="160">
+                    <columns>
+                        <TableColumn fx:id="colParComp"  text="Company"     prefWidth="180"/>
+                        <TableColumn fx:id="colParType"  text="Type"        prefWidth="110"/>
+                        <TableColumn fx:id="colParStake" text="Stake %"     prefWidth="80"/>
+                        <TableColumn fx:id="colParMkt"   text="Market Val." prefWidth="110"/>
+                    </columns>
+                    <placeholder><Label text="No business participations" style="-fx-text-fill:#94a3b8;"/></placeholder>
+                </TableView>
+            </VBox>
+
+            <!-- Household members table -->
+            <VBox styleClass="section-card" spacing="10">
+                <Label text="Household / Family Members" styleClass="section-title"/>
+                <TableView fx:id="tblHousehold" prefHeight="160">
+                    <columns>
+                        <TableColumn fx:id="colHhName"         text="Name"         prefWidth="200"/>
+                        <TableColumn fx:id="colHhRelationship" text="Relationship" prefWidth="160"/>
+                        <TableColumn fx:id="colHhBirth"        text="Date of Birth" prefWidth="120"/>
+                    </columns>
+                    <placeholder><Label text="No household members declared" style="-fx-text-fill:#94a3b8;"/></placeholder>
+                </TableView>
+            </VBox>
+
+        </VBox>
+    </ScrollPane>
+
+</VBox>

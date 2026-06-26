@@ -1,0 +1,66 @@
+@startuml
+skinparam style strictuml
+autonumber
+
+title Sequence Diagram (SD) - US09: Consult the Integrated Situation of a Political Agent on a Given Date
+
+actor "Ethics Committee Member" as ECM
+participant ":ConsultIntegratedSituationUI" as UI
+participant ":ConsultIntegratedSituationController" as CTRL
+participant ":PoliticalAgentRepository" as PA_REPO
+participant ":DeclarationOfInterestsRepository" as DEC_REPO
+participant "service:IntegratedSituationService" as SERV
+
+activate ECM
+
+ECM -> UI : starts integrated situation consultation
+activate UI
+UI --> ECM : requests nationalIdNumber and referenceDate
+deactivate UI
+
+ECM -> UI : enters nationalIdNumber and referenceDate
+activate UI
+
+UI -> CTRL : getIntegratedSituation(nationalIdNumber, referenceDate)
+activate CTRL
+
+CTRL -> PA_REPO : findByNationalId(nationalIdNumber)
+activate PA_REPO
+PA_REPO --> CTRL : agent
+deactivate PA_REPO
+
+CTRL -> DEC_REPO : findValidatedByAgent(agent)
+activate DEC_REPO
+DEC_REPO --> CTRL : validatedDeclarationsList
+deactivate DEC_REPO
+
+CTRL -> SERV : generateSnapshot(validatedDeclarationsList, referenceDate)
+activate SERV
+
+note over SERV
+  1. Apply BR04: for each declaration corrected
+     by an EXCEPTIONAL declaration, the
+     correcting declaration takes precedence.
+  2. For each remaining declaration, filter
+     active items by referenceDate:
+       - ProfessionalPositionItem / IncomeItem:
+         active if startDate <= date <= endDate
+         (or endDate is null — BR05 / BR09)
+       - AssetItem (RealEstate, Vehicle, Stock):
+         active if acquisitionDate <= date
+  3. Aggregate active items across all
+     declarations into the four sections.
+end note
+
+SERV --> CTRL : integratedSituationDTO
+deactivate SERV
+
+CTRL --> UI : integratedSituationDTO
+deactivate CTRL
+
+UI --> ECM : displays integrated situation report\n(Positions, Incomes, Assets, Participations)
+deactivate UI
+
+deactivate ECM
+
+@enduml

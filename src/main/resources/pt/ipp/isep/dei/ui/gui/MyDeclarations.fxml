@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.ui.gui.MyDeclarationsFXController"
+      spacing="24" styleClass="content-area">
+
+    <HBox alignment="CENTER_LEFT" spacing="16">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="My Declarations" styleClass="page-title"/>
+            <Label text="US07 — Consult your previously submitted declarations of interests" styleClass="page-subtitle"/>
+        </VBox>
+        <Button text="Refresh" styleClass="btn-secondary" onAction="#handleRefresh"/>
+    </HBox>
+
+    <Label fx:id="lblNoAgent" text="Access restricted to Political Agents." styleClass="error-label" managed="false" visible="false"/>
+
+    <VBox styleClass="section-card" spacing="16" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label text="Submitted Declarations" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblCount" text="0 declaration(s)" style="-fx-font-size: 12px; -fx-text-fill: #64748b;"/>
+        </HBox>
+        <TableView fx:id="tblDeclarations" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colType"   text="Type"            prefWidth="140"/>
+                <TableColumn fx:id="colYear"   text="Reference Year"  prefWidth="120"/>
+                <TableColumn fx:id="colDate"   text="Submission Date" prefWidth="150"/>
+                <TableColumn fx:id="colStatus" text="Status"          prefWidth="130"/>
+            </columns>
+            <placeholder><Label text="No declarations submitted yet" style="-fx-text-fill: #94a3b8;"/></placeholder>
+        </TableView>
+    </VBox>
+
+    <!-- Detail panel -->
+    <VBox fx:id="detailPanel" styleClass="section-card" spacing="14" managed="false" visible="false">
+        <Label text="Declaration Detail" styleClass="section-title"/>
+        <GridPane hgap="24" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+            <HBox GridPane.columnIndex="0" GridPane.rowIndex="0" spacing="8">
+                <Label text="Type:" style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 100;"/>
+                <Label fx:id="detType" style="-fx-font-size: 13px; -fx-text-fill: #0f172a; -fx-font-weight: bold;"/>
+            </HBox>
+            <HBox GridPane.columnIndex="1" GridPane.rowIndex="0" spacing="8">
+                <Label text="Reference Year:" style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 100;"/>
+                <Label fx:id="detYear" style="-fx-font-size: 13px; -fx-text-fill: #0f172a;"/>
+            </HBox>
+            <HBox GridPane.columnIndex="0" GridPane.rowIndex="1" spacing="8">
+                <Label text="Submission Date:" style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 100;"/>
+                <Label fx:id="detDate" style="-fx-font-size: 13px; -fx-text-fill: #0f172a;"/>
+            </HBox>
+            <HBox GridPane.columnIndex="1" GridPane.rowIndex="1" spacing="8">
+                <Label text="Status:" style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-min-width: 100;"/>
+                <Label fx:id="detStatus" style="-fx-font-size: 13px; -fx-text-fill: #0f172a;"/>
+            </HBox>
+        </GridPane>
+        <ScrollPane fitToWidth="true" maxHeight="300" style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;">
+            <VBox fx:id="sectionsBox" spacing="10" style="-fx-padding: 2 4 2 4; -fx-background-color: transparent;"/>
+        </ScrollPane>
+
+        <!-- Rejection comments — shown only when status is REJECTED -->
+        <VBox fx:id="commentsSection" spacing="8" managed="false" visible="false">
+            <Label text="Ethics Committee Comments" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #dc2626;"/>
+            <ListView fx:id="lvComments" prefHeight="120" style="-fx-font-size: 12px;"/>
+        </VBox>
+    </VBox>
+
+</VBox>

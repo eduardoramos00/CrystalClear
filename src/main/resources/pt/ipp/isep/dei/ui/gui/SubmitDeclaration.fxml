@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.ui.gui.SubmitDeclarationFXController"
+      spacing="16" styleClass="content-area">
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="edge-to-edge">
+        <VBox spacing="16">
+
+            <HBox alignment="CENTER_LEFT" spacing="16">
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="Submit Declaration of Interests" styleClass="page-title"/>
+                    <Label text="US06 — Submit a new Declaration of Interests" styleClass="page-subtitle"/>
+                </VBox>
+            </HBox>
+
+            <Label fx:id="noAgentPane" text="Access restricted to Political Agents." styleClass="error-label" managed="false" visible="false"/>
+            <Label fx:id="lblFeedback" wrapText="true" managed="false" visible="false"/>
+
+            <!-- Section 1: Header -->
+            <VBox styleClass="section-card" spacing="14">
+                <Label text="1. Declaration Header" styleClass="section-title"/>
+                <GridPane hgap="16" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="160"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    <Label text="Mandate *" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
+                    <ComboBox fx:id="cbMandate" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Declaration Type *" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
+                    <ComboBox fx:id="cbDeclType" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Label text="Reference Year *" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
+                    <TextField fx:id="tfYear" promptText="e.g. 2024" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                </GridPane>
+                <HBox spacing="12">
+                    <Button text="Import from Previous Declaration" styleClass="btn-ghost" onAction="#handleImportPrevious"/>
+                </HBox>
+            </VBox>
+
+            <!-- Section 2: Professional Positions -->
+            <VBox styleClass="section-card" spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="2. Professional Positions" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Add Position" styleClass="btn-secondary" onAction="#handleAddPosition"/>
+                    <Button text="Remove Selected" styleClass="btn-ghost" onAction="#handleRemovePosition"/>
+                    <Button text="Clear All" styleClass="btn-ghost" onAction="#handleClearPositions"/>
+                </HBox>
+                <Label text="BR10: this section can be left empty." style="-fx-text-fill: #64748b; -fx-font-size: 11px;"/>
+                <ListView fx:id="lvPositions" prefHeight="90">
+                    <placeholder><Label text="No positions added" style="-fx-text-fill: #94a3b8;"/></placeholder>
+                </ListView>
+            </VBox>
+
+            <!-- Section 3: Incomes -->
+            <VBox styleClass="section-card" spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="3. Incomes" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Add Income" styleClass="btn-secondary" onAction="#handleAddIncome"/>
+                    <Button text="Remove Selected" styleClass="btn-ghost" onAction="#handleRemoveIncome"/>
+                    <Button text="Clear All" styleClass="btn-ghost" onAction="#handleClearIncomes"/>
+                </HBox>
+                <Label text="BR10: this section can be left empty." style="-fx-text-fill: #64748b; -fx-font-size: 11px;"/>
+                <ListView fx:id="lvIncomes" prefHeight="90">
+                    <placeholder><Label text="No incomes added" style="-fx-text-fill: #94a3b8;"/></placeholder>
+                </ListView>
+            </VBox>
+
+            <!-- Section 4: Assets -->
+            <VBox styleClass="section-card" spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="4. Assets (Real Estate / Vehicles)" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Add Asset" styleClass="btn-secondary" onAction="#handleAddAsset"/>
+                    <Button text="Remove Selected" styleClass="btn-ghost" onAction="#handleRemoveAsset"/>
+                    <Button text="Clear All" styleClass="btn-ghost" onAction="#handleClearAssets"/>
+                </HBox>
+                <Label text="BR10: this section can be left empty." style="-fx-text-fill: #64748b; -fx-font-size: 11px;"/>
+                <ListView fx:id="lvAssets" prefHeight="90">
+                    <placeholder><Label text="No assets added" style="-fx-text-fill: #94a3b8;"/></placeholder>
+                </ListView>
+            </VBox>
+
+            <!-- Section 5: Business Participations -->
+            <VBox styleClass="section-card" spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="5. Business Participations" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Add Participation" styleClass="btn-secondary" onAction="#handleAddParticipation"/>
+                    <Button text="Remove Selected" styleClass="btn-ghost" onAction="#handleRemoveParticipation"/>
+                    <Button text="Clear All" styleClass="btn-ghost" onAction="#handleClearParticipations"/>
+                </HBox>
+                <Label text="BR10: this section can be left empty. Only companies (InstitutionType=COMPANY) are listed." style="-fx-text-fill: #64748b; -fx-font-size: 11px;"/>
+                <ListView fx:id="lvParticipations" prefHeight="90">
+                    <placeholder><Label text="No participations added" style="-fx-text-fill: #94a3b8;"/></placeholder>
+                </ListView>
+            </VBox>
+
+            <!-- Section 6: Family Members (Household) -->
+            <VBox styleClass="section-card" spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="6. Family Members (Household)" styleClass="section-title" HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Add Member" styleClass="btn-secondary" onAction="#handleAddFamilyMember"/>
+                    <Button text="Remove Selected" styleClass="btn-ghost" onAction="#handleRemoveFamilyMember"/>
+                    <Button text="Clear All" styleClass="btn-ghost" onAction="#handleClearFamilyMembers"/>
+                </HBox>
+                <Label text="BR10: this section can be left empty." style="-fx-text-fill: #64748b; -fx-font-size: 11px;"/>
+                <ListView fx:id="lvFamilyMembers" prefHeight="90">
+                    <placeholder><Label text="No family members added" style="-fx-text-fill: #94a3b8;"/></placeholder>
+                </ListView>
+            </VBox>
+
+            <!-- Submit -->
+            <HBox spacing="12" style="-fx-padding: 0 0 16 0;">
+                <Button text="Submit Declaration" styleClass="btn-primary" onAction="#handleSubmit"/>
+            </HBox>
+
+        </VBox>
+    </ScrollPane>
+
+</VBox>

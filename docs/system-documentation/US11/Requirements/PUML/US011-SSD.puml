@@ -1,0 +1,43 @@
+@startuml US011-SSD
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Citizen/Journalist" as Actor
+participant ":System" as System
+
+activate Actor
+
+    Actor -> System : asks to consult assets of a political agent
+    activate System
+
+        System --> Actor : shows list of registered political agents
+    deactivate System
+
+    Actor -> System : selects a political agent
+    activate System
+
+        System --> Actor : requests consultation date
+    deactivate System
+
+    Actor -> System : inputs consultation date
+    activate System
+
+        alt assets found in VALIDATED declarations
+
+            System --> Actor : displays assets declared on or before\nthe given date (asset type, estimated value,\nacquisition date) with location detail\nadjusted to user role:\n[Citizen: parish-level only]\n[Journalist: full location detail]
+
+        else no validated assets found
+
+            System --> Actor : informs that no validated assets\nexist for the given agent and date
+
+        end
+
+    deactivate System
+
+deactivate Actor
+
+@enduml
